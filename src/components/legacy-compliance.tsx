@@ -1,0 +1,405 @@
+import { useState, type CSSProperties } from "react";
+import { isResolved, unresolvedPlaceholders } from "../config/flags";
+
+
+/**
+ * Compliance components for the Legacy of Zahra landing page.
+ *
+ * Everything here is deliberately region scoped. No global entity name is used
+ * across regions: the entity details below belong to the UK region only.
+ */
+
+const FONT = "'Poppins', system-ui, -apple-system, sans-serif";
+
+const C = {
+  ink: "#12333A",
+  muted: "#5B7076",
+  tealDark: "#0B5963",
+  tealLight: "#EAF6F6",
+  white: "#FFFFFF",
+  border: "rgba(11,89,99,0.16)",
+};
+
+export const PLACEHOLDER_PROVIDER = "AWAITING PROVIDER FROM ARJ";
+export const PLACEHOLDER_ADDRESS = "AWAITING REGISTERED ADDRESS FROM ARJ";
+
+/** UK region registered entity details. Do not reuse for other regions. */
+export const UK_ENTITY = {
+  legalName: "The Zahra Trust",
+  registrationNumber: "Registered charity number 1129501, company number 06842695",
+  registeredAddress: PLACEHOLDER_ADDRESS,
+  jurisdiction: "England and Wales",
+};
+
+/* ============================================================
+   Scholar attribution (single content variable, flagged off)
+   ============================================================ */
+
+export const scholarAttributionApproved = false;
+
+export const scholarAttribution: {
+  name: string;
+  title: string;
+  ruling: string;
+} | null = null;
+
+export function ScholarAttribution() {
+  if (!scholarAttributionApproved || !scholarAttribution) return null;
+  return (
+    <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: C.ink, fontFamily: FONT }}>
+      <strong>
+        {scholarAttribution.title} {scholarAttribution.name}
+      </strong>
+      : {scholarAttribution.ruling}
+    </p>
+  );
+}
+
+/* ============================================================
+   Provider list
+   ============================================================ */
+
+export interface AdviceProvider {
+  name: string;
+  description: string;
+  href?: string;
+}
+
+/**
+ * Provider routes are supplied per region. None have been confirmed yet, so
+ * visible placeholders are shown.
+ */
+export const UK_ADVICE_PROVIDERS: AdviceProvider[] = [
+  {
+    name: PLACEHOLDER_PROVIDER,
+    description: "Route for finding an independent, regulated solicitor to be confirmed.",
+  },
+  {
+    name: PLACEHOLDER_PROVIDER,
+    description: "Second route for finding an independent, regulated solicitor to be confirmed.",
+  },
+];
+
+export function ProviderList({ providers }: { providers: AdviceProvider[] }) {
+  if (providers.length < 2) {
+    console.warn(
+      "[ProviderList] Refusing to render: at least two providers must be configured.",
+    );
+    return null;
+  }
+  const unresolved = providers
+    .map((p, i) => (isResolved(p.name) ? null : `providers[${i}].name`))
+    .filter(Boolean) as string[];
+  if (unresolved.length > 0) {
+    console.warn(
+      `[ProviderList] Refusing to render: unresolved placeholder(s): ${unresolved.join(", ")}.`,
+    );
+    return null;
+  }
+
+  return (
+    <ul
+      style={{
+        listStyle: "none",
+        padding: 0,
+        margin: "24px 0 0",
+        display: "grid",
+        gap: 14,
+      }}
+    >
+      {providers.map((p, i) => (
+        <li
+          key={`${p.name}-${i}`}
+          style={{
+            border: `1px solid ${C.border}`,
+            borderRadius: 12,
+            padding: "18px 20px",
+            background: C.white,
+          }}
+        >
+          <div style={{ fontSize: 16, fontWeight: 700, color: C.tealDark, fontFamily: FONT }}>
+            {p.name}
+          </div>
+          <p style={{ margin: "8px 0 0", fontSize: 15, lineHeight: 1.65, color: C.ink, fontFamily: FONT }}>
+            {p.description}
+          </p>
+          {p.href ? (
+            <a
+              href={p.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{
+                display: "inline-block",
+                marginTop: 10,
+                fontSize: 15,
+                fontWeight: 700,
+                color: C.tealDark,
+                textDecoration: "underline",
+                fontFamily: FONT,
+              }}
+            >
+              Visit website
+            </a>
+          ) : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/* ============================================================
+   Independent advice section
+   ============================================================ */
+
+export function IndependentAdviceSection() {
+  // The section always renders. Only the provider list is suppressed while
+  // fewer than two resolved providers are configured, and the lead in
+  // sentence changes so it never points at a list that is not there.
+  const unresolved = UK_ADVICE_PROVIDERS.map((p, i) =>
+    isResolved(p.name) ? null : `UK_ADVICE_PROVIDERS[${i}].name`,
+  ).filter(Boolean) as string[];
+  const showProviders = UK_ADVICE_PROVIDERS.length >= 2 && unresolved.length === 0;
+  if (!showProviders) {
+    console.warn(
+      `[IndependentAdviceSection] Provider list hidden: ${
+        unresolved.length > 0
+          ? `unresolved placeholder(s): ${unresolved.join(", ")}`
+          : "fewer than two providers configured"
+      }. Section copy still renders.`,
+    );
+  }
+  return (
+
+    <section
+      id="independent-advice"
+      style={{ background: C.tealLight, padding: "clamp(56px, 8vw, 88px) 24px" }}
+    >
+      <div className="max-w-3xl mx-auto">
+        <h2
+          style={{
+            margin: 0,
+            fontSize: "clamp(26px, 3.4vw, 36px)",
+            fontWeight: 800,
+            color: C.tealDark,
+            letterSpacing: "-0.01em",
+            fontFamily: FONT,
+          }}
+        >
+          Getting Independent Advice
+        </h2>
+        <p style={{ marginTop: 18, fontSize: 16, lineHeight: 1.75, color: C.ink, fontFamily: FONT }}>
+          We are not able to advise you on your Will, your estate or your tax position, and we do not
+          draft wills. We recommend you speak to your own solicitor.{" "}
+          {showProviders
+            ? "If you do not have one, the organisations below can help you find an independent, regulated solicitor. They will act only for you and on your instructions."
+            : "If you do not have one, you can find an independent, regulated solicitor through the Law Society of England and Wales or the Solicitors Regulation Authority. Your solicitor will act only for you and on your instructions."}
+        </p>
+        {showProviders ? <ProviderList providers={UK_ADVICE_PROVIDERS} /> : null}
+        <p style={{ marginTop: 18, fontSize: 14, lineHeight: 1.65, color: C.muted, fontFamily: FONT }}>
+          We do not recommend any particular firm and we do not receive any payment for these
+          referrals.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+
+/* ============================================================
+   Persistent "Important information" block
+   ============================================================ */
+
+export const IMPORTANT_INFORMATION_TEXT =
+  "The information on this page is general information about leaving a gift in your Will. It is not legal, tax or financial advice, and it is not a recommendation to make any particular gift or investment. The Zahra Trust does not draft wills and does not provide legal, tax or financial advice. Please take independent professional advice before making or changing your Will.";
+
+export function ImportantInformation({ style }: { style?: CSSProperties }) {
+  return (
+    <div
+      className="tzt-important-info"
+      style={{
+        border: `1px solid ${C.border}`,
+        borderRadius: 12,
+        background: C.white,
+        padding: "22px 24px",
+        ...style,
+      }}
+    >
+      <h3
+        style={{
+          margin: 0,
+          fontSize: 16,
+          fontWeight: 800,
+          color: C.tealDark,
+          fontFamily: FONT,
+        }}
+      >
+        Important Information
+      </h3>
+      <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.7, color: C.ink, fontFamily: FONT }}>
+        {IMPORTANT_INFORMATION_TEXT}
+      </p>
+    </div>
+  );
+}
+
+export function ImportantInformationSection() {
+  return (
+    <section style={{ background: C.tealLight, padding: "clamp(32px, 5vw, 56px) 24px" }}>
+      <div className="max-w-4xl mx-auto">
+        <ImportantInformation />
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   Entity detail resolution
+   ============================================================ */
+
+/**
+ * Any block that prints the registered entity details must call this first.
+ * If the legal name, registration number or registered address is still a
+ * placeholder, the block refuses to render and logs a build warning naming
+ * the offending placeholder, exactly as ProviderList does.
+ */
+export function unresolvedEntityFields(): string[] {
+  return unresolvedPlaceholders({
+    "UK_ENTITY.legalName": UK_ENTITY.legalName,
+    "UK_ENTITY.registrationNumber": UK_ENTITY.registrationNumber,
+    "UK_ENTITY.registeredAddress": UK_ENTITY.registeredAddress,
+  });
+}
+
+/**
+ * Footer registered entity line. Always renders the legal name and the
+ * registration numbers when those are resolved. Only the registered office
+ * sentence is suppressed while the address placeholder is unresolved.
+ */
+export function FooterEntityDetails({ style }: { style?: CSSProperties }) {
+  const showName = isResolved(UK_ENTITY.legalName);
+  const showRegistration = isResolved(UK_ENTITY.registrationNumber);
+  const showAddress = isResolved(UK_ENTITY.registeredAddress);
+  if (!showAddress) {
+    console.warn(
+      "[FooterEntityDetails] Registered office line hidden: unresolved placeholder(s): UK_ENTITY.registeredAddress.",
+    );
+  }
+  if (!showName && !showRegistration) {
+    console.warn(
+      "[FooterEntityDetails] Refusing to render: unresolved placeholder(s): UK_ENTITY.legalName, UK_ENTITY.registrationNumber.",
+    );
+    return null;
+  }
+  return (
+    <p style={style}>
+      {showName ? `${UK_ENTITY.legalName}. ` : null}
+      {showRegistration ? `${UK_ENTITY.registrationNumber}. ` : null}
+      {showAddress ? `Registered office: ${UK_ENTITY.registeredAddress}. ` : null}
+      Registered in {UK_ENTITY.jurisdiction}.
+    </p>
+  );
+}
+
+
+/* ============================================================
+   Example wording block
+   ============================================================ */
+
+/**
+ * True when the legal name and registration number are resolved. The
+ * registered address is not required: the wording falls back to a shorter
+ * form without it.
+ */
+export const exampleWordingAvailable = isResolved(
+  UK_ENTITY.legalName,
+  UK_ENTITY.registrationNumber,
+);
+
+export function ExampleWordingBlock() {
+  const [copied, setCopied] = useState(false);
+  const hasAddress = isResolved(UK_ENTITY.registeredAddress);
+  const wording = hasAddress
+    ? `I give to ${UK_ENTITY.legalName}, of ${UK_ENTITY.registeredAddress}, ${UK_ENTITY.registrationNumber}, the sum of GBP ______ (or ______ per cent of my residuary estate) for its general charitable purposes.`
+    : "I give to The Zahra Trust, registered charity number 1129501, the sum of GBP ______ (or ______ per cent of my residuary estate) for its general charitable purposes.";
+
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(wording);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2500);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  if (!hasAddress) {
+    console.warn(
+      "[ExampleWordingBlock] Registered address unresolved: UK_ENTITY.registeredAddress. Using shortened example wording.",
+    );
+  }
+
+  if (!exampleWordingAvailable) {
+    console.warn(
+      "[ExampleWordingBlock] Refusing to render: unresolved placeholder(s): UK_ENTITY.legalName, UK_ENTITY.registrationNumber.",
+    );
+    return null;
+  }
+
+  return (
+
+    <div
+      style={{
+        marginTop: 28,
+        border: `1px solid ${C.border}`,
+        borderRadius: 12,
+        background: C.white,
+        padding: "22px 24px",
+      }}
+    >
+      <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: C.tealDark, fontFamily: FONT }}>
+        Example Wording for Your Solicitor
+      </h3>
+      <p style={{ margin: "12px 0 0", fontSize: 15, lineHeight: 1.7, color: C.ink, fontFamily: FONT }}>
+        If you decide to include The Zahra Trust, your solicitor will need our full legal name,
+        registered address and registration number. You can pass them the wording below.
+      </p>
+      <div
+        style={{
+          marginTop: 16,
+          border: `1px solid ${C.border}`,
+          borderRadius: 10,
+          background: C.tealLight,
+          padding: "18px 20px",
+        }}
+      >
+        <p style={{ margin: 0, fontSize: 15, lineHeight: 1.75, color: C.ink, fontFamily: FONT }}>
+          {wording}
+        </p>
+        <button
+          type="button"
+          onClick={copy}
+          style={{
+            marginTop: 14,
+            background: C.tealDark,
+            color: C.white,
+            border: "none",
+            borderRadius: 8,
+            padding: "10px 18px",
+            fontSize: 14,
+            fontWeight: 700,
+            fontFamily: FONT,
+            cursor: "pointer",
+            minHeight: 44,
+          }}
+        >
+          {copied ? "Copied" : "Copy Wording"}
+        </button>
+      </div>
+      <p style={{ margin: "14px 0 0", fontSize: 14, lineHeight: 1.65, color: C.muted, fontFamily: FONT }}>
+        This is example wording only. It is not legal advice and it has not been drafted for your
+        circumstances. Your solicitor should draft the clause that goes into your Will.
+      </p>
+    </div>
+  );
+}

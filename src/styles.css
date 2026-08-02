@@ -1,0 +1,242 @@
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+@import "./legacy-questionnaire/styles/questionnaire.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Tailwind v4 tokens used by the Legacy of Zahra questionnaire utility classes
+   (text-teal-deep, bg-gold, bg-ivory, text-ink, font-serif, shadow-soft).
+   Values mirror the landing-page palette so the two surfaces share one
+   visual language. */
+@theme {
+  --color-teal: #00A8A8;
+  --color-teal-deep: #0C6980;
+  --color-gold: #00C4B0;
+  --color-ivory: #FFFFFF;
+  --color-ink: #000000;
+  --font-serif: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow-soft: 0 10px 30px -10px rgba(12, 105, 128, 0.18);
+}
+
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  * {
+    border-color: var(--color-border);
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+/* ---------- The Zahra Trust brand kit ---------- */
+:root {
+  --tzt-cream: #EDE8E4;       /* light cream, alt section bg */
+  --tzt-cream-2: #B0F3EE;     /* soft mint teal */
+  --tzt-ink: #000000;         /* primary text */
+  --tzt-muted: #3C557C;       /* secondary text */
+  --tzt-line: #D7ECEE;        /* hairlines in teal tone */
+  --tzt-teal: #00A8A8;        /* primary brand teal */
+  --tzt-teal-dark: #0C6980;   /* dark teal */
+  --tzt-teal-deep: #0C6980;   /* deepest teal, hero/footer */
+  --tzt-teal-soft: #F7FCFC;   /* very light background */
+  --tzt-gold: #00C4B0;        /* mint accent (no gold in brand kit) */
+  --tzt-burgundy: #C02357;    /* special highlights only */
+  --tzt-emergency: #B43006;   /* emergency/shahadat only */
+  --font-display: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-sans: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body { font-family: var(--font-sans); font-weight: 400; }
+
+/* Display + headings: Lato 900 (Black). H2/H3 Lato Bold (700). Body Lato
+   Regular (400). Supporting Lato Light (300). */
+.font-display { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.01em; line-height: 1.2; }
+h1.font-display, h2.font-display {
+  font-family: var(--font-display) !important;
+  font-weight: 900 !important;
+  letter-spacing: -0.01em !important;
+  font-style: normal !important;
+}
+h1.font-display em, h2.font-display em { font-style: normal; }
+h3.font-display,
+p.font-display,
+span.font-display,
+div.font-display {
+  font-family: var(--font-display) !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.005em !important;
+  font-style: normal !important;
+}
+.font-sans-tzt { font-family: var(--font-sans); }
+
+/* Reveal-on-scroll */
+.tzt-reveal { opacity: 0; transform: translateY(14px); transition: opacity 900ms cubic-bezier(.16,.84,.27,1), transform 900ms cubic-bezier(.16,.84,.27,1); }
+.tzt-reveal.is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tzt-reveal { opacity: 1; transform: none; transition: none; }
+}
+
+/* Subtle warm grain (no asset, pure gradient) */
+.tzt-cream-bg {
+  background-color: var(--tzt-cream);
+  background-image:
+    radial-gradient(at 12% 8%, rgba(182,138,78,0.06) 0, transparent 50%),
+    radial-gradient(at 92% 0%, rgba(0,111,122,0.05) 0, transparent 45%);
+}
+
+.tzt-link-underline { position: relative; }
+.tzt-link-underline::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -2px;
+  height: 1px; background: currentColor; transform-origin: right;
+  transform: scaleX(1); transition: transform 400ms cubic-bezier(.6,.05,.01,.99);
+}
+.tzt-link-underline:hover::after { transform-origin: left; transform: scaleX(0); }
+
+/* Hero figure: fade-in + gentle hover lift (desktop only) */
+.tzt-hero-figure { animation: tzt-hero-fade 900ms cubic-bezier(.2,.65,.2,1) both; }
+.tzt-hero-image { transition: transform 600ms cubic-bezier(.2,.65,.2,1), box-shadow 600ms cubic-bezier(.2,.65,.2,1); will-change: transform; }
+@media (hover: hover) and (pointer: fine) {
+  .tzt-hero-figure:hover .tzt-hero-image {
+    transform: translateY(-4px);
+    box-shadow: 0 40px 80px -32px rgba(2,46,51,0.45), 0 4px 10px rgba(2,46,51,0.08);
+  }
+}
+@keyframes tzt-hero-fade {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tzt-hero-figure, .tzt-hero-image { animation: none; transition: none; }
+}
