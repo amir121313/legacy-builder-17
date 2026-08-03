@@ -1,0 +1,1140 @@
+/**
+ * Legacy of Zahra (sa) UK landing page.
+ *
+ * Composition on top of tzt-tokens.css and tzt-patterns.css. Everything here is
+ * specific to this page's sections; anything reusable belongs in the pattern
+ * library instead.
+ *
+ * This file exists because the previous build carried its layout as hundreds of
+ * inline style objects plus four inline event handlers per button, reallocated
+ * on every render, which is most of why the route file reached 3,605 lines.
+ * Hover states in particular are CSS work, not JavaScript work.
+ */
+
+/* ============================================================
+   Top bar
+   ============================================================ */
+
+.tzt-topbar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.97);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--tzt-line);
+}
+
+.tzt-nav-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 76px;
+  max-width: 1180px;
+  transition: height 250ms ease;
+}
+.tzt-topbar[data-scrolled] .tzt-nav-row {
+  height: 62px;
+}
+
+/* Fixed box so the logo cannot shift the highest element on the page while it
+   loads. The source PNG is large and declares no dimensions. */
+.tzt-logo-box {
+  display: inline-flex;
+  align-items: center;
+  height: 50px;
+  width: 148px;
+  flex: none;
+  transition: height 250ms ease;
+}
+.tzt-topbar[data-scrolled] .tzt-logo-box {
+  height: 40px;
+}
+.tzt-logo-box img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+  display: block;
+}
+.tzt-logo-box-footer {
+  height: 48px;
+}
+
+.tzt-desktop-nav {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-left: auto;
+}
+.tzt-nav-link {
+  position: relative;
+  background: none;
+  border: none;
+  padding: 6px 0;
+  cursor: pointer;
+  white-space: nowrap;
+  font-family: var(--tzt-font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--tzt-ink);
+}
+.tzt-nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--tzt-teal-deep);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 220ms ease;
+}
+.tzt-nav-link:hover::after,
+.tzt-nav-link[data-active]::after {
+  transform: scaleX(1);
+}
+/* teal-deep, never teal. #00a8a8 on white is 2.4:1 and this is small text. */
+.tzt-nav-link[data-active] {
+  color: var(--tzt-teal-deep);
+  font-weight: 700;
+}
+
+.tzt-nav-toggle {
+  display: none;
+  margin-left: auto;
+  background: none;
+  border: none;
+  color: var(--tzt-teal-deep);
+  font-size: 1.55rem;
+  line-height: 1;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.tzt-mobile-nav {
+  display: none;
+  flex-direction: column;
+  border-top: 1px solid var(--tzt-line);
+  background: var(--tzt-paper);
+  box-shadow: 0 12px 26px rgba(6, 54, 66, 0.12);
+  padding: 4px 0;
+}
+.tzt-mobile-nav.is-open {
+  display: flex;
+}
+.tzt-mobile-nav button {
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 0.95rem var(--tzt-gutter);
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--tzt-ink);
+  cursor: pointer;
+  min-height: 48px;
+}
+.tzt-mobile-nav button:hover {
+  background: var(--tzt-mint-soft);
+}
+
+.tzt-btn-compact {
+  min-height: 42px;
+  padding: 0.55rem 1.05rem;
+  font-size: 0.86rem;
+  flex: none;
+}
+
+/* Below 900px the nav collapses. The previous build had no mobile nav at all:
+   the section list was hidden md:flex, so on the device most paid traffic
+   arrives on there was no way to reach any section. */
+@media (max-width: 900px) {
+  .tzt-desktop-nav {
+    display: none;
+  }
+  .tzt-nav-toggle {
+    display: block;
+  }
+}
+@media (max-width: 420px) {
+  .tzt-nav-cta {
+    display: none;
+  }
+}
+
+/* ============================================================
+   Hero
+   ============================================================ */
+
+.tzt-hero {
+  position: relative;
+  overflow: hidden;
+  background: var(--tzt-teal-dark);
+  padding-block: calc(76px + 52px) 64px;
+}
+
+.tzt-hero-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.tzt-hero-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 32%;
+  display: block;
+}
+/* For Lebanon's .hero-scrim, without the ken burns zoom. A photograph under a
+   deep teal scrim is what makes the page read premium rather than templated;
+   the previous build used a flat mint gradient. */
+.tzt-hero-scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(6, 54, 66, 0.82) 0%,
+      rgba(6, 54, 66, 0.72) 40%,
+      rgba(4, 34, 42, 0.9) 100%
+    ),
+    radial-gradient(120% 90% at 22% 40%, rgba(4, 30, 38, 0.55) 0%, transparent 70%);
+}
+
+.tzt-hero-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 48px;
+  align-items: center;
+  max-width: 1160px;
+}
+
+.tzt-hero-copy .tzt-eyebrow {
+  color: var(--tzt-on-dark-eyebrow);
+}
+.tzt-hero-copy .tzt-h1 {
+  color: var(--tzt-on-dark);
+  text-wrap: balance;
+}
+.tzt-hero-lead {
+  margin: 18px 0 0;
+  max-width: 46ch;
+  font-size: clamp(1.02rem, 1.7vw, 1.14rem);
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.tzt-hero-list {
+  list-style: none;
+  padding: 0;
+  margin: 24px 0 0;
+  display: grid;
+  gap: 11px;
+  max-width: 48ch;
+}
+.tzt-hero-list li {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  font-size: 0.97rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.92);
+}
+.tzt-hero-list svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tzt-amber);
+}
+
+.tzt-hero-trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 20px;
+  margin-top: 26px;
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+.tzt-hero-trust span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+}
+.tzt-hero-trust svg {
+  color: var(--tzt-on-dark-eyebrow);
+  flex: none;
+}
+
+.tzt-hero-quote {
+  margin: 26px 0 0;
+  padding: 16px 20px;
+  border-left: 3px solid var(--tzt-amber);
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 0 var(--tzt-r) var(--tzt-r) 0;
+  max-width: 48ch;
+}
+.tzt-hero-quote p {
+  margin: 0;
+  font-family: var(--tzt-font-quote);
+  font-style: italic;
+  font-size: 1.02rem;
+  line-height: 1.55;
+  color: var(--tzt-on-dark);
+}
+.tzt-hero-quote cite {
+  display: block;
+  margin-top: 10px;
+  font-style: normal;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tzt-on-dark-mint);
+}
+
+/* The conversion card. Stays in the first screen on desktop: a lead magnet
+   loses more than it gains when the form drops below the fold, so the hero
+   carries the emotional argument beside the form rather than instead of it. */
+.tzt-hero-card {
+  background: var(--tzt-paper);
+  border-radius: var(--tzt-r-lg);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  padding: 26px;
+  box-shadow: 0 30px 70px -28px rgba(2, 24, 30, 0.6);
+}
+
+.tzt-hero-card-head {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.tzt-hero-card-head img {
+  width: 84px;
+  height: auto;
+  flex: none;
+  border-radius: 3px;
+  box-shadow: 0 10px 22px -10px rgba(6, 54, 66, 0.5);
+  transform: rotate(-2deg);
+}
+.tzt-hero-card-head p {
+  margin: 6px 0 0;
+  font-size: 0.88rem;
+  color: var(--tzt-slate);
+  line-height: 1.5;
+}
+
+.tzt-hero-form {
+  display: grid;
+  gap: 14px;
+  margin-top: 20px;
+}
+
+.tzt-hero-card-note {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 16px 0 0;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--tzt-slate);
+  text-align: center;
+}
+.tzt-hero-card-note svg {
+  flex: none;
+  color: var(--tzt-teal-deep);
+}
+
+.tzt-tick {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--tzt-teal-deep);
+  color: var(--tzt-paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 16px;
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+.tzt-success-body {
+  display: grid;
+  gap: 10px;
+  margin-top: 12px;
+  font-size: 0.94rem;
+  line-height: 1.6;
+  color: var(--tzt-slate);
+}
+.tzt-success-body p {
+  margin: 0;
+}
+
+@media (max-width: 900px) {
+  .tzt-hero {
+    padding-block: calc(76px + 40px) 48px;
+  }
+  .tzt-hero-grid {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+}
+
+/* ============================================================
+   Forms
+   ============================================================ */
+
+.tzt-field {
+  display: block;
+}
+.tzt-field > span {
+  display: block;
+  font-family: var(--tzt-font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--tzt-ink);
+  margin-bottom: 6px;
+}
+.tzt-field input,
+.tzt-field textarea {
+  width: 100%;
+  border: 1.5px solid var(--tzt-line);
+  border-radius: var(--tzt-r-sm);
+  background: var(--tzt-paper);
+  color: var(--tzt-ink);
+  font-family: var(--tzt-font-sans);
+  /* 16px minimum: anything smaller makes iOS Safari zoom the viewport on
+     focus, which on a form is a jarring layout jump mid-entry. */
+  font-size: 16px;
+  padding: 0 14px;
+  height: 48px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+.tzt-field textarea {
+  height: auto;
+  padding: 12px 14px;
+  line-height: 1.55;
+}
+.tzt-field input:focus,
+.tzt-field textarea:focus {
+  outline: none;
+  border-color: var(--tzt-teal-deep);
+  box-shadow: 0 0 0 3px rgba(12, 105, 128, 0.18);
+}
+.tzt-field input:focus-visible,
+.tzt-field textarea:focus-visible {
+  outline: none;
+}
+
+.tzt-consent {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--tzt-ink);
+  cursor: pointer;
+  /* Never centred, even on mobile: a checkbox label reads as a single
+     left-aligned block or it reads as broken. */
+  text-align: left;
+}
+.tzt-consent input {
+  margin-top: 2px;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--tzt-teal-deep);
+}
+
+.tzt-form-note {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--tzt-slate);
+}
+
+.tzt-inline-link {
+  color: var(--tzt-teal-deep);
+  font-weight: 700;
+  text-decoration: underline;
+}
+.tzt-inline-button {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: var(--tzt-teal-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ============================================================
+   Shared section furniture
+   ============================================================ */
+
+.tzt-wrap-narrow {
+  max-width: 840px;
+}
+
+.tzt-plain-list {
+  list-style: none;
+  padding: 0;
+  margin-block: 0;
+}
+
+.tzt-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: stretch;
+  justify-content: center;
+}
+.tzt-cta-row-start {
+  justify-content: flex-start;
+}
+
+.tzt-fineprint {
+  margin: 26px auto 0;
+  max-width: 70ch;
+  text-align: center;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--tzt-slate);
+}
+.tzt-fineprint-light {
+  color: var(--tzt-on-dark-mint);
+  font-style: italic;
+}
+
+.tzt-reassure {
+  margin: 30px auto 0;
+  max-width: 62ch;
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.65;
+  font-weight: 600;
+  color: var(--tzt-teal-deep);
+}
+
+.tzt-split {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 48px;
+  align-items: start;
+}
+.tzt-split-wide {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+}
+@media (max-width: 900px) {
+  .tzt-split,
+  .tzt-split-wide {
+    grid-template-columns: 1fr;
+    gap: 34px;
+  }
+}
+
+.tzt-prose {
+  margin-top: 24px;
+  max-width: 62ch;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--tzt-ink);
+}
+.tzt-prose > p {
+  margin: 0 0 18px;
+}
+.tzt-prose > p:last-child {
+  margin-bottom: 0;
+}
+
+.tzt-prose-light {
+  margin-top: 22px;
+  max-width: 62ch;
+  display: grid;
+  gap: 16px;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--tzt-on-dark-soft);
+}
+.tzt-prose-light p {
+  margin: 0;
+}
+
+.tzt-info-panel {
+  margin: 28px 0;
+  padding: 22px 24px;
+  border: 1px solid var(--tzt-line);
+  border-radius: var(--tzt-r);
+  background: var(--tzt-mint-soft);
+}
+.tzt-info-panel p {
+  margin: 12px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+.tzt-pillar-badge {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--tzt-teal-dark);
+  color: var(--tzt-paper);
+  font-size: 0.72rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tzt-photo-quad {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.tzt-photo-quad > div {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  border-radius: var(--tzt-r);
+  overflow: hidden;
+  box-shadow: 0 20px 40px -24px rgba(6, 54, 66, 0.35);
+}
+.tzt-photo-quad img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tzt-photo-quad > div > span {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(6, 54, 66, 0) 55%, rgba(6, 54, 66, 0.35) 100%);
+}
+
+/* ============================================================
+   Will service section (gated)
+   ============================================================ */
+
+.tzt-included-card {
+  background: var(--tzt-paper);
+  color: var(--tzt-ink);
+  border-radius: var(--tzt-r-lg);
+  padding: 30px 26px;
+  box-shadow: 0 30px 60px -30px rgba(2, 24, 30, 0.55);
+}
+.tzt-rule-amber {
+  display: block;
+  width: 40px;
+  height: 2px;
+  background: var(--tzt-amber);
+  margin-bottom: 18px;
+}
+.tzt-check-list {
+  list-style: none;
+  padding: 0;
+  margin: 20px 0 0;
+  display: grid;
+  gap: 12px;
+}
+.tzt-check-list li {
+  display: flex;
+  gap: 11px;
+  align-items: flex-start;
+  font-size: 0.94rem;
+  line-height: 1.5;
+}
+.tzt-check-list svg {
+  flex: none;
+  margin-top: 2px;
+}
+.tzt-kicker-light {
+  margin: 56px 0 0;
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--tzt-on-dark-mint);
+}
+.tzt-numdisc {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--tzt-paper);
+  color: var(--tzt-teal-deep);
+  font-family: var(--tzt-font-sans);
+  font-weight: 900;
+  font-size: 1.15rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+
+/* ============================================================
+   Named contact band
+   ============================================================ */
+
+.tzt-contact-band {
+  background: linear-gradient(90deg, #00a6a7 0%, var(--tzt-teal-deep) 100%);
+}
+.tzt-contact-grid {
+  display: grid;
+  grid-template-columns: 152px minmax(0, 1fr);
+  gap: 40px;
+  align-items: center;
+}
+.tzt-contact-portrait {
+  display: block;
+  width: 152px;
+  height: 152px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 4px solid var(--tzt-paper);
+  box-shadow: 0 12px 30px -14px rgba(2, 24, 30, 0.5);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+.tzt-contact-portrait:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px -16px rgba(2, 24, 30, 0.55);
+}
+.tzt-contact-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+@media (max-width: 760px) {
+  .tzt-contact-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 26px;
+  }
+}
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+
+.tzt-faq-group {
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--tzt-teal-deep);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 14px;
+}
+.tzt-faq-group::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--tzt-line);
+}
+
+.tzt-faq-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 10px;
+}
+.tzt-faq-item {
+  background: var(--tzt-paper);
+  border: 1px solid var(--tzt-line);
+  border-radius: var(--tzt-r);
+  box-shadow: var(--tzt-shadow-sm);
+  overflow: hidden;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.tzt-faq-item[data-open] {
+  border-color: var(--tzt-teal);
+  box-shadow: var(--tzt-shadow);
+}
+.tzt-faq-item > button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  text-align: left;
+  padding: 19px 22px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.35;
+  color: var(--tzt-ink);
+  min-height: 56px;
+}
+.tzt-faq-item[data-open] > button {
+  color: var(--tzt-teal-deep);
+}
+.tzt-faq-mark {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--tzt-mint-soft);
+  color: var(--tzt-teal-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  font-weight: 400;
+  line-height: 1;
+  transition: transform 250ms ease, background-color 200ms ease;
+}
+.tzt-faq-item[data-open] .tzt-faq-mark {
+  background: var(--tzt-teal-deep);
+  color: var(--tzt-paper);
+  transform: rotate(45deg);
+}
+
+/*
+ * Two things this has to get right.
+ *
+ * visibility, not just a collapsed height. A zero height with overflow: hidden
+ * hides an answer visually but leaves it in the accessibility tree and keeps
+ * anything focusable inside it reachable by keyboard, which is what the previous
+ * implementation did.
+ *
+ * grid-template-rows, not a measured max-height. Measuring scrollHeight in JS
+ * means the open height is a number that can be wrong: on the first render the
+ * ref is not attached yet, so it falls back to a fixed ceiling, and any answer
+ * taller than that ceiling is silently clipped. 0fr to 1fr animates to the
+ * content's real height with no measurement and no ceiling.
+ */
+.tzt-faq-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition:
+    grid-template-rows 320ms ease,
+    visibility 0s linear 320ms;
+}
+.tzt-faq-item[data-open] .tzt-faq-panel {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows 320ms ease,
+    visibility 0s;
+}
+.tzt-faq-panel > div {
+  overflow: hidden;
+  padding: 0 22px 22px;
+  font-size: 0.97rem;
+  line-height: 1.75;
+  color: var(--tzt-slate);
+}
+
+/* ============================================================
+   Closing band
+   ============================================================ */
+
+.tzt-closing {
+  position: relative;
+  overflow: hidden;
+  background: var(--tzt-ink);
+  color: var(--tzt-on-dark);
+}
+.tzt-closing-bg {
+  position: absolute;
+  inset: 0;
+}
+.tzt-closing-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  opacity: 0.3;
+  display: block;
+}
+.tzt-closing-bg > span {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    120% 90% at 50% 40%,
+    rgba(6, 54, 66, 0.76) 0%,
+    rgba(6, 54, 66, 0.92) 60%,
+    var(--tzt-ink) 100%
+  );
+}
+.tzt-closing .tzt-eyebrow {
+  color: var(--tzt-on-dark-eyebrow);
+}
+
+/* ============================================================
+   Sticky action bar
+   ============================================================ */
+
+.tzt-sticky {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 60;
+  background: var(--tzt-paper);
+  border-top: 1px solid var(--tzt-line);
+  box-shadow: 0 -10px 30px -18px rgba(6, 54, 66, 0.28);
+  padding: 10px var(--tzt-gutter);
+}
+.tzt-sticky-inner {
+  max-width: var(--tzt-wrap);
+  margin: 0 auto;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  justify-content: space-between;
+}
+.tzt-sticky-copy {
+  margin: 0;
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--tzt-slate);
+  min-width: 0;
+}
+@media (max-width: 720px) {
+  /* One action, no supporting copy. The bar exists to be tapped. */
+  .tzt-sticky-copy {
+    display: none;
+  }
+  .tzt-sticky-inner {
+    justify-content: stretch;
+  }
+  .tzt-sticky-inner > div {
+    flex: 1;
+    display: flex;
+    gap: 4px;
+  }
+  .tzt-sticky .tzt-btn-compact {
+    flex: 1;
+  }
+}
+
+/* ============================================================
+   Footer
+   ============================================================ */
+
+.tzt-footer {
+  background: var(--tzt-ink);
+  /* Was rgba(255,255,255,0.75) on a lighter teal and 0.55 in the base bar,
+     which measured about 3.3:1 at 14px. Raised so body and base both clear
+     4.5:1 against the deeper ink. */
+  color: rgba(255, 255, 255, 0.82);
+  padding: 66px 0 30px;
+  font-size: 0.86rem;
+}
+.tzt-footer a {
+  color: rgba(255, 255, 255, 0.82);
+  text-decoration: none;
+  line-height: 1.6;
+}
+.tzt-footer a:hover {
+  color: var(--tzt-paper);
+  text-decoration: underline;
+}
+.tzt-footer-grid {
+  display: grid;
+  grid-template-columns: 2fr repeat(4, 1fr);
+  gap: 40px;
+}
+.tzt-footer-brand p {
+  margin: 18px 0 0;
+  line-height: 1.7;
+  max-width: 38ch;
+}
+.tzt-footer-head {
+  color: var(--tzt-paper);
+  font-family: var(--tzt-font-sans);
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin: 0;
+}
+.tzt-footer nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  gap: 9px;
+}
+.tzt-footer-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+.tzt-footer-chips a {
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: var(--tzt-r-sm);
+  padding: 7px 12px;
+  font-weight: 700;
+}
+.tzt-footer-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-top: 16px;
+}
+.tzt-footer-social a {
+  font-weight: 700;
+}
+.tzt-footer-base {
+  margin-top: 48px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+@media (max-width: 980px) {
+  .tzt-footer-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+  }
+  .tzt-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 560px) {
+  .tzt-footer-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   Mobile typography
+
+   The previous build applied text-align: center !important to
+   h1, h2, h3, h4, p, blockquote, footer and cite below 768px. Centring
+   body copy gives every line a different starting position, so the eye
+   has to hunt for each line start, and this page carries a lot of dense
+   compliance prose. For Lebanon centres headings and short leads only.
+   ============================================================ */
+
+@media (max-width: 767.98px) {
+  .tzt-h1,
+  .tzt-h2 {
+    text-wrap: balance;
+    overflow-wrap: break-word;
+    hyphens: none;
+  }
+
+  /* Centred: section heads, short leads, and bands built to be centred. */
+  .tzt-sec-head,
+  .tzt-sec-intro,
+  .tzt-fineprint,
+  .tzt-reassure,
+  .tzt-manifesto,
+  .tzt-band,
+  .tzt-closing .tzt-wrap {
+    text-align: center;
+  }
+
+  /* Left aligned: everything that is actually read. */
+  .tzt-prose,
+  .tzt-prose-light,
+  .tzt-info-panel,
+  .tzt-pillar,
+  .tzt-step,
+  .tzt-ncard-body,
+  .tzt-faq-panel > div,
+  .tzt-quote,
+  .tzt-hero-copy,
+  .tzt-hero-card,
+  .tzt-success-body,
+  .tzt-footer-brand,
+  .tzt-footer nav {
+    text-align: left;
+  }
+
+  /* Trust items read better centred: they are one short line each. */
+  .tzt-titem {
+    text-align: center;
+  }
+
+  .tzt-hero-card {
+    padding: 22px 18px;
+  }
+  .tzt-hero-card-head img {
+    width: 68px;
+  }
+  .tzt-hero-trust {
+    gap: 8px 16px;
+  }
+  .tzt-footer-base {
+    justify-content: flex-start;
+  }
+}
+
+/* Dialogs stay inside the viewport and scroll if they need to. */
+@media (max-width: 767.98px) {
+  [role="dialog"] {
+    width: calc(100% - 32px) !important;
+    max-width: calc(100% - 32px) !important;
+    max-height: 86svh !important;
+    overflow-y: auto !important;
+    border-radius: var(--tzt-r-lg) !important;
+    padding: 24px 20px !important;
+  }
+  [role="dialog"] h2,
+  [role="dialog"] h3 {
+    padding-right: 24px;
+  }
+}
+
+/* Print: the important information block must always be legible on paper,
+   because a legacy page gets printed and taken to a solicitor. */
+@media print {
+  .tzt-topbar,
+  .tzt-sticky,
+  .tzt-skip,
+  .tzt-hero-bg,
+  .tzt-closing-bg {
+    display: none !important;
+  }
+  .tzt-hero,
+  .tzt-closing,
+  .tzt-manifesto,
+  .tzt-dark,
+  .tzt-deep,
+  .tzt-footer {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .tzt-hero-copy .tzt-h1,
+  .tzt-hero-lead,
+  .tzt-hero-list li {
+    color: #000 !important;
+  }
+  .tzt-important-info {
+    display: block !important;
+    visibility: visible !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+    border: 1px solid #000 !important;
+  }
+  .tzt-faq-panel {
+    visibility: visible !important;
+    max-height: none !important;
+  }
+}

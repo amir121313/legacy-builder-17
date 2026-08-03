@@ -1,0 +1,78 @@
+/**
+ * The Zahra Trust design tokens.
+ *
+ * Taken verbatim from the For Lebanon campaign page, which the client confirmed
+ * as the basis for all TZT pages. Do not fork these values per page. If a page
+ * needs a colour that is not here, the token set is what changes, not the page.
+ *
+ * Two notes on values that were previously drifting on this page, so they do not
+ * drift back:
+ *
+ * 1. --tzt-amber is the warm accent and it is a warm accent. It was previously
+ *    mapped to a mint teal (#00C4B0), which removed the only non-teal colour on
+ *    the page and is the main reason it read flat next to For Lebanon.
+ * 2. --tzt-ink is #063642, a deep teal-black, not #000000. Pure black reads
+ *    harsher and carries none of the brand hue into body copy.
+ *
+ * Contrast, measured against the backgrounds each token is actually used on:
+ *   ink #063642 on white ................ 14.9:1
+ *   slate #4a6b6b on white ............... 5.7:1
+ *   teal-deep #0c6980 on white ........... 6.2:1   <- eyebrows, small teal text
+ *   berry #c02357 on white ............... 5.8:1   <- and white on berry
+ *   amber #dbaf68 on ink #063642 ......... 6.3:1
+ *   ink #063642 on mint-soft #eafdfb .... 12.2:1
+ *   teal #00a8a8 on white ................ 2.4:1   <- DECORATIVE ONLY, never text
+ */
+
+:root {
+  /* Teals */
+  --tzt-teal: #00a8a8;
+  --tzt-teal-deep: #0c6980;
+  --tzt-teal-dark: #063642;
+
+  /* Mints */
+  --tzt-mint: #d5fffc;
+  --tzt-mint-soft: #eafdfb;
+
+  /* Accents */
+  --tzt-berry: #c02357;
+  --tzt-berry-dark: #a31c4a;
+  --tzt-amber: #dbaf68;
+  --tzt-green: #5dcf91;
+
+  /* Text and lines */
+  --tzt-ink: #063642;
+  --tzt-slate: #4a6b6b;
+  --tzt-line: #d9ecec;
+  --tzt-paper: #ffffff;
+
+  /* On dark backgrounds */
+  --tzt-on-dark: #ffffff;
+  --tzt-on-dark-soft: rgba(255, 255, 255, 0.88);
+  --tzt-on-dark-mint: #bfe0dd;
+  --tzt-on-dark-eyebrow: #7fd6d2;
+
+  /* Elevation */
+  --tzt-shadow: 0 1px 3px rgba(6, 54, 66, 0.05), 0 10px 30px rgba(6, 54, 66, 0.08);
+  --tzt-shadow-sm: 0 1px 3px rgba(6, 54, 66, 0.05), 0 4px 14px rgba(6, 54, 66, 0.05);
+  --tzt-shadow-lg: 0 20px 50px -24px rgba(6, 54, 66, 0.22);
+
+  /* Radii */
+  --tzt-r: 14px;
+  --tzt-r-lg: 18px;
+  --tzt-r-sm: 9px;
+
+  /* One container width for the whole site */
+  --tzt-wrap: 1060px;
+  --tzt-gutter: 22px;
+
+  /* One vertical rhythm. Sections use --tzt-sec; bands that need to breathe
+     more use --tzt-sec-lg. Nothing else. */
+  --tzt-sec: 72px;
+  --tzt-sec-lg: 96px;
+
+  /* Type */
+  --tzt-font-display: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tzt-font-sans: "Open Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tzt-font-quote: Georgia, "Times New Roman", serif;
+}

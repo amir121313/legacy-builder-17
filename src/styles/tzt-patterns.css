@@ -1,0 +1,653 @@
+/**
+ * The Zahra Trust shared pattern library.
+ *
+ * The patterns For Lebanon uses, expressed once so every TZT page composes from
+ * the same parts instead of re-declaring inline styles. Requires
+ * ./tzt-tokens.css.
+ *
+ * Deliberately absent: every urgency device on the For Lebanon page. No
+ * countdown, no goal bar, no live joining ticker, no rotating urgent banner, no
+ * pulsing CTA, no ken-burns zoom, no snowfall, no autoplaying hero video, no
+ * simulated live data. For Lebanon is an emergency appeal. A legacy page sits
+ * next to a regulated product and concerns a person's death, so manufactured
+ * urgency is both wrong and a Fundraising Code problem (undue pressure). What
+ * gets borrowed is rhythm, typography, spacing, the card system, section pacing
+ * and storytelling.
+ */
+
+/* ============================================================
+   Focus, first. Every interactive element on the page relied on
+   the UA default outline, and the carousel removed even that.
+   ============================================================ */
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid var(--tzt-teal-deep);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.tzt-skip {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 200;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--tzt-r-sm);
+  background: var(--tzt-ink);
+  color: var(--tzt-on-dark);
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  font-size: 15px;
+  text-decoration: none;
+  transition: top 160ms ease;
+}
+.tzt-skip:focus-visible {
+  top: 12px;
+}
+
+/* ============================================================
+   Layout
+   ============================================================ */
+
+.tzt-wrap {
+  width: 100%;
+  max-width: var(--tzt-wrap);
+  margin-inline: auto;
+  padding-inline: var(--tzt-gutter);
+}
+
+.tzt-sec {
+  padding-block: var(--tzt-sec);
+}
+.tzt-sec-lg {
+  padding-block: var(--tzt-sec-lg);
+}
+.tzt-mint {
+  background: var(--tzt-mint-soft);
+}
+.tzt-dark {
+  background: var(--tzt-ink);
+  color: var(--tzt-on-dark);
+}
+.tzt-deep {
+  background: var(--tzt-teal-deep);
+  color: var(--tzt-on-dark);
+}
+
+/* ============================================================
+   Type
+   ============================================================ */
+
+.tzt-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  /* teal-deep, not teal: #00a8a8 on white is 2.4:1 and this is small text. */
+  color: var(--tzt-teal-deep);
+  margin-bottom: 12px;
+}
+.tzt-dark .tzt-eyebrow,
+.tzt-deep .tzt-eyebrow {
+  color: var(--tzt-on-dark-eyebrow);
+}
+.tzt-eyebrow::before {
+  content: "";
+  width: 22px;
+  height: 2px;
+  background: currentColor;
+  flex: none;
+  opacity: 0.7;
+}
+
+.tzt-h1 {
+  font-family: var(--tzt-font-display);
+  font-weight: 900;
+  font-size: clamp(2.1rem, 5vw, 3.4rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.tzt-h2 {
+  font-family: var(--tzt-font-display);
+  font-weight: 900;
+  font-size: clamp(1.75rem, 4.4vw, 2.6rem);
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.tzt-h3 {
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  font-size: 1.14rem;
+  line-height: 1.25;
+  margin: 0;
+}
+.tzt-lead {
+  color: var(--tzt-slate);
+  font-size: clamp(1.02rem, 1.6vw, 1.12rem);
+  line-height: 1.6;
+  max-width: 62ch;
+}
+.tzt-dark .tzt-lead,
+.tzt-deep .tzt-lead {
+  color: var(--tzt-on-dark-mint);
+}
+.tzt-amber-word {
+  color: var(--tzt-amber);
+}
+.tzt-teal-word {
+  color: var(--tzt-teal-deep);
+}
+.tzt-dark .tzt-teal-word,
+.tzt-deep .tzt-teal-word {
+  color: var(--tzt-amber);
+}
+
+.tzt-sec-head {
+  text-align: center;
+  max-width: 24ch;
+  margin-inline: auto;
+}
+.tzt-sec-head .tzt-eyebrow {
+  justify-content: center;
+}
+.tzt-sec-intro {
+  text-align: center;
+  margin: 14px auto 0;
+  max-width: 56ch;
+}
+
+/* ============================================================
+   Buttons. Exactly one berry action per section: berry is what
+   makes a primary read as primary, so nothing else may use it.
+   ============================================================ */
+
+.tzt-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.9rem 1.6rem;
+  border: none;
+  border-radius: var(--tzt-r-sm);
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
+}
+.tzt-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.tzt-btn-berry {
+  background: var(--tzt-berry);
+  color: var(--tzt-on-dark);
+  box-shadow: 0 10px 24px -12px rgba(192, 35, 87, 0.5);
+}
+.tzt-btn-berry:hover:not(:disabled) {
+  background: var(--tzt-berry-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -12px rgba(192, 35, 87, 0.55);
+}
+
+.tzt-btn-teal {
+  background: var(--tzt-teal-deep);
+  color: var(--tzt-on-dark);
+}
+.tzt-btn-teal:hover:not(:disabled) {
+  background: var(--tzt-teal-dark);
+  transform: translateY(-2px);
+}
+
+.tzt-btn-ghost {
+  background: transparent;
+  color: var(--tzt-teal-deep);
+  border: 2px solid var(--tzt-teal-deep);
+}
+.tzt-btn-ghost:hover:not(:disabled) {
+  background: var(--tzt-teal-deep);
+  color: var(--tzt-on-dark);
+}
+
+.tzt-btn-clear {
+  background: rgba(255, 255, 255, 0.12);
+  color: var(--tzt-on-dark);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+}
+.tzt-btn-clear:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.22);
+  transform: translateY(-2px);
+}
+
+.tzt-btn-white {
+  background: var(--tzt-paper);
+  color: var(--tzt-teal-deep);
+}
+.tzt-btn-white:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--tzt-shadow);
+}
+
+/* ============================================================
+   Cards
+   ============================================================ */
+
+.tzt-grid {
+  display: grid;
+  gap: 18px;
+}
+.tzt-grid-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.tzt-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.tzt-grid-4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Pillar: mint panel, teal rounded icon square. For Lebanon's .pillar */
+.tzt-pillar {
+  background: var(--tzt-mint-soft);
+  border: 1px solid var(--tzt-line);
+  border-radius: var(--tzt-r-lg);
+  padding: 28px 24px;
+  height: 100%;
+}
+.tzt-dark .tzt-pillar,
+.tzt-deep .tzt-pillar {
+  background: var(--tzt-paper);
+}
+.tzt-pillar-ic {
+  width: 52px;
+  height: 52px;
+  border-radius: 13px;
+  background: var(--tzt-teal);
+  color: var(--tzt-paper);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.tzt-pillar h3 {
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  font-size: 1.14rem;
+  color: var(--tzt-ink);
+  line-height: 1.2;
+  margin: 0 0 8px;
+}
+.tzt-pillar p {
+  color: var(--tzt-slate);
+  font-size: 0.94rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Need card: berry icon block, large figure, one line of explanation.
+   For Lebanon's .ncard */
+.tzt-ncard {
+  background: var(--tzt-paper);
+  border: 1px solid var(--tzt-line);
+  border-radius: 12px;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+  box-shadow: var(--tzt-shadow-sm);
+}
+.tzt-ncard-ic {
+  background: var(--tzt-teal-deep);
+  color: var(--tzt-paper);
+  width: 78px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tzt-ncard-body {
+  padding: 16px 20px;
+}
+.tzt-ncard-n {
+  font-family: var(--tzt-font-display);
+  font-weight: 900;
+  font-size: clamp(1.1rem, 2.2vw, 1.4rem);
+  color: var(--tzt-ink);
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+}
+.tzt-ncard-body p {
+  color: var(--tzt-slate);
+  font-size: 0.88rem;
+  line-height: 1.45;
+  margin: 5px 0 0;
+}
+
+/* Trust item. For Lebanon's .t-item */
+.tzt-titem {
+  background: var(--tzt-paper);
+  border: 1px solid var(--tzt-line);
+  border-radius: var(--tzt-r-lg);
+  padding: 26px 18px;
+  text-align: center;
+  box-shadow: var(--tzt-shadow-sm);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.tzt-titem-ic {
+  width: 44px;
+  height: 44px;
+  margin: 0 auto 14px;
+  color: var(--tzt-teal-deep);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tzt-titem h3 {
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  font-size: 0.98rem;
+  color: var(--tzt-ink);
+  margin: 0 0 6px;
+}
+.tzt-titem p {
+  font-size: 0.86rem;
+  color: var(--tzt-slate);
+  line-height: 1.5;
+  margin: 0;
+  flex: 1;
+}
+.tzt-titem a {
+  display: inline-block;
+  margin-top: 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--tzt-teal-deep);
+  text-decoration: underline;
+}
+
+/* Numbered step. For Lebanon's .howto .step */
+.tzt-step {
+  background: var(--tzt-mint-soft);
+  border: 1px solid var(--tzt-line);
+  border-radius: var(--tzt-r-lg);
+  padding: 28px 24px;
+  height: 100%;
+}
+.tzt-step-no {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--tzt-teal-deep);
+  color: var(--tzt-paper);
+  font-family: var(--tzt-font-sans);
+  font-weight: 800;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+}
+.tzt-step h3 {
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  font-size: 1.1rem;
+  color: var(--tzt-ink);
+  margin: 0 0 8px;
+}
+.tzt-step p {
+  color: var(--tzt-slate);
+  font-size: 0.95rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+/* Photographic tile with scrim caption */
+.tzt-tile {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--tzt-r);
+  border: 1px solid var(--tzt-line);
+  box-shadow: var(--tzt-shadow-sm);
+  min-height: 300px;
+  height: 100%;
+  display: block;
+}
+.tzt-tile-media {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms ease;
+}
+.tzt-tile:hover .tzt-tile-media {
+  transform: scale(1.04);
+}
+.tzt-tile-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(6, 54, 66, 0.1) 0%,
+    rgba(6, 54, 66, 0.42) 45%,
+    rgba(4, 30, 38, 0.86) 100%
+  );
+}
+.tzt-tile-body {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 22px;
+  color: var(--tzt-on-dark);
+}
+.tzt-tile-body h3 {
+  font-family: var(--tzt-font-display);
+  font-weight: 900;
+  font-size: 1.3rem;
+  line-height: 1.2;
+  margin: 0;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+.tzt-tile-body p {
+  margin: 8px 0 0;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.94);
+}
+
+/* ============================================================
+   Editorial devices
+   ============================================================ */
+
+/* Manifesto band. For Lebanon's emotional centre. */
+.tzt-manifesto {
+  background: var(--tzt-ink);
+  color: var(--tzt-on-dark);
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+.tzt-manifesto::before {
+  content: "";
+  position: absolute;
+  top: -110px;
+  left: -70px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(19, 163, 163, 0.2), transparent 70%);
+  pointer-events: none;
+}
+.tzt-manifesto .tzt-wrap {
+  position: relative;
+  z-index: 1;
+  max-width: 780px;
+}
+.tzt-manifesto p {
+  font-family: var(--tzt-font-sans);
+  font-weight: 600;
+  font-size: clamp(1.3rem, 3.2vw, 1.9rem);
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+.tzt-manifesto .tzt-sig {
+  margin-top: 24px;
+  font-size: 0.92rem;
+  color: var(--tzt-on-dark-mint);
+  font-style: italic;
+}
+
+/* Band: one sentence, full width, berry. For Lebanon's .member */
+.tzt-band {
+  background: var(--tzt-berry);
+  color: var(--tzt-on-dark);
+  text-align: center;
+  padding: 26px var(--tzt-gutter);
+}
+.tzt-band p {
+  font-family: var(--tzt-font-display);
+  font-weight: 900;
+  font-size: clamp(1.05rem, 2.6vw, 1.35rem);
+  line-height: 1.35;
+  max-width: 46ch;
+  margin: 0 auto;
+}
+
+/* Attributable quote. For Lebanon's .ground-quote */
+.tzt-quote {
+  max-width: 680px;
+  margin: 36px auto 0;
+  background: var(--tzt-paper);
+  border: 1px solid var(--tzt-line);
+  border-left: 3px solid var(--tzt-teal);
+  border-radius: 0 var(--tzt-r) var(--tzt-r) 0;
+  padding: 26px 30px;
+  box-shadow: var(--tzt-shadow-sm);
+}
+.tzt-quote p {
+  font-family: var(--tzt-font-quote);
+  font-style: italic;
+  font-size: 1.06rem;
+  color: var(--tzt-ink);
+  line-height: 1.6;
+  margin: 0;
+}
+.tzt-quote .tzt-who {
+  font-family: var(--tzt-font-sans);
+  font-weight: 700;
+  color: var(--tzt-teal-deep);
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  margin-top: 14px;
+}
+
+/* ============================================================
+   Reveal on scroll.
+   Print-safe and no-JS-safe: the hidden state only applies once
+   JS has marked the document as able to restore it, and print
+   always shows everything. A page that reveals on scroll must
+   never be a page that prints blank.
+   ============================================================ */
+
+.tzt-reveal {
+  opacity: 1;
+  transform: none;
+}
+html.tzt-js .tzt-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 700ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    transform 700ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+html.tzt-js .tzt-reveal.tzt-in {
+  opacity: 1;
+  transform: none;
+}
+
+@media print {
+  html.tzt-js .tzt-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.tzt-js .tzt-reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ============================================================
+   Responsive. Headings and short leads centre on small screens;
+   body copy stays left aligned. Centring long paragraphs gives
+   every line a different starting position, which measurably
+   slows reading, and this page carries a lot of dense prose.
+   ============================================================ */
+
+@media (max-width: 860px) {
+  .tzt-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tzt-grid-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 620px) {
+  :root {
+    --tzt-sec: 56px;
+    --tzt-sec-lg: 64px;
+    --tzt-gutter: 20px;
+  }
+  .tzt-grid-2,
+  .tzt-grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .tzt-sec-head,
+  .tzt-sec-intro {
+    max-width: 100%;
+  }
+  .tzt-btn {
+    width: 100%;
+  }
+  .tzt-btn-inline {
+    width: auto;
+  }
+  .tzt-tile {
+    min-height: 260px;
+  }
+  .tzt-quote {
+    padding: 22px 20px;
+  }
+}

@@ -1,7 +1,6 @@
 import { useState, type CSSProperties } from "react";
 import { isResolved, unresolvedPlaceholders } from "../config/flags";
 
-
 /**
  * Compliance components for the Legacy of Zahra landing page.
  *
@@ -9,19 +8,28 @@ import { isResolved, unresolvedPlaceholders } from "../config/flags";
  * across regions: the entity details below belong to the UK region only.
  */
 
-const FONT = "'Poppins', system-ui, -apple-system, sans-serif";
+/**
+ * Colours and type come from src/styles/tzt-tokens.css so this module cannot
+ * drift away from the rest of the page. It previously carried its own palette
+ * (ink #12333A, muted #5B7076, tealDark #0B5963) and asked for Poppins, a font
+ * the page never loads, so every string here rendered in the fallback sans while
+ * the rest of the page rendered in Lato and Open Sans.
+ */
+const FONT = "var(--tzt-font-sans)";
 
 const C = {
-  ink: "#12333A",
-  muted: "#5B7076",
-  tealDark: "#0B5963",
-  tealLight: "#EAF6F6",
-  white: "#FFFFFF",
-  border: "rgba(11,89,99,0.16)",
+  ink: "var(--tzt-ink)",
+  muted: "var(--tzt-slate)",
+  tealDark: "var(--tzt-teal-deep)",
+  tealLight: "var(--tzt-mint-soft)",
+  white: "var(--tzt-paper)",
+  border: "var(--tzt-line)",
 };
 
 export const PLACEHOLDER_PROVIDER = "AWAITING PROVIDER FROM ARJ";
 export const PLACEHOLDER_ADDRESS = "AWAITING REGISTERED ADDRESS FROM ARJ";
+export const PLACEHOLDER_TEAM_QUOTE = "AWAITING TEAM QUOTE FROM ARJ";
+export const PLACEHOLDER_TEAM_QUOTE_ATTRIBUTION = "AWAITING TEAM QUOTE ATTRIBUTION FROM ARJ";
 
 /** UK region registered entity details. Do not reuse for other regions. */
 export const UK_ENTITY = {
@@ -82,9 +90,7 @@ export const UK_ADVICE_PROVIDERS: AdviceProvider[] = [
 
 export function ProviderList({ providers }: { providers: AdviceProvider[] }) {
   if (providers.length < 2) {
-    console.warn(
-      "[ProviderList] Refusing to render: at least two providers must be configured.",
-    );
+    console.warn("[ProviderList] Refusing to render: at least two providers must be configured.");
     return null;
   }
   const unresolved = providers
@@ -120,7 +126,15 @@ export function ProviderList({ providers }: { providers: AdviceProvider[] }) {
           <div style={{ fontSize: 16, fontWeight: 700, color: C.tealDark, fontFamily: FONT }}>
             {p.name}
           </div>
-          <p style={{ margin: "8px 0 0", fontSize: 15, lineHeight: 1.65, color: C.ink, fontFamily: FONT }}>
+          <p
+            style={{
+              margin: "8px 0 0",
+              fontSize: 15,
+              lineHeight: 1.65,
+              color: C.ink,
+              fontFamily: FONT,
+            }}
+          >
             {p.description}
           </p>
           {p.href ? (
@@ -168,34 +182,85 @@ export function IndependentAdviceSection() {
       }. Section copy still renders.`,
     );
   }
+  /*
+   * Reframed to lead with what the reader gains rather than what we cannot do.
+   *
+   * Every disclosure the previous version made is still here, word for word in
+   * substance: no advice on your Will, estate or tax position, we do not draft
+   * wills, speak to your own solicitor, no firm recommended, no payment
+   * received. What changed is the order. Leading with "We are not able to advise
+   * you" makes the most reassuring fact on the page, that the person drafting
+   * your Will answers to you and not to us, read as a limitation. Leading with
+   * "acting only for you" makes the same fact read as integrity, which is what
+   * it is, and it is exactly the structural difference ARJ identified between
+   * this flow and Macmillan's.
+   */
   return (
-
-    <section
-      id="independent-advice"
-      style={{ background: C.tealLight, padding: "clamp(56px, 8vw, 88px) 24px" }}
-    >
-      <div className="max-w-3xl mx-auto">
-        <h2
+    <section id="independent-advice" className="tzt-sec tzt-mint">
+      <div className="tzt-wrap tzt-wrap-narrow">
+        <p className="tzt-eyebrow">Your solicitor, not ours</p>
+        <h2 className="tzt-h2">Independent advice, acting only for you.</h2>
+        <p
           style={{
-            margin: 0,
-            fontSize: "clamp(26px, 3.4vw, 36px)",
-            fontWeight: 800,
-            color: C.tealDark,
-            letterSpacing: "-0.01em",
+            marginTop: 18,
+            fontSize: 16,
+            lineHeight: 1.75,
+            color: C.ink,
+            fontFamily: FONT,
+            maxWidth: "66ch",
+          }}
+        >
+          Your Will is drafted by a solicitor you choose, who acts only for you and on your
+          instructions. That is deliberate. The Zahra Trust does not draft wills, and we are not
+          able to advise you on your Will, your estate or your tax position, so the person holding
+          the pen has no interest in what you decide.{" "}
+          {showProviders
+            ? "If you do not already have a solicitor, the organisations below can help you find one who is independent and regulated."
+            : "If you do not already have a solicitor, you can find one who is independent and regulated through the Law Society of England and Wales or the Solicitors Regulation Authority."}
+        </p>
+        {showProviders ? <ProviderList providers={UK_ADVICE_PROVIDERS} /> : null}
+        {!showProviders ? (
+          <ul
+            style={{
+              listStyle: "none",
+              padding: 0,
+              margin: "20px 0 0",
+              display: "flex",
+              flexWrap: "wrap",
+              gap: 12,
+            }}
+          >
+            <li>
+              <a
+                className="tzt-btn tzt-btn-ghost tzt-btn-inline"
+                href="https://solicitors.lawsociety.org.uk/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Find a solicitor: The Law Society
+              </a>
+            </li>
+            <li>
+              <a
+                className="tzt-btn tzt-btn-ghost tzt-btn-inline"
+                href="https://www.sra.org.uk/consumers/register/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Check a solicitor: the SRA register
+              </a>
+            </li>
+          </ul>
+        ) : null}
+        <p
+          style={{
+            marginTop: 18,
+            fontSize: 14,
+            lineHeight: 1.65,
+            color: C.muted,
             fontFamily: FONT,
           }}
         >
-          Getting Independent Advice
-        </h2>
-        <p style={{ marginTop: 18, fontSize: 16, lineHeight: 1.75, color: C.ink, fontFamily: FONT }}>
-          We are not able to advise you on your Will, your estate or your tax position, and we do not
-          draft wills. We recommend you speak to your own solicitor.{" "}
-          {showProviders
-            ? "If you do not have one, the organisations below can help you find an independent, regulated solicitor. They will act only for you and on your instructions."
-            : "If you do not have one, you can find an independent, regulated solicitor through the Law Society of England and Wales or the Solicitors Regulation Authority. Your solicitor will act only for you and on your instructions."}
-        </p>
-        {showProviders ? <ProviderList providers={UK_ADVICE_PROVIDERS} /> : null}
-        <p style={{ marginTop: 18, fontSize: 14, lineHeight: 1.65, color: C.muted, fontFamily: FONT }}>
           We do not recommend any particular firm and we do not receive any payment for these
           referrals.
         </p>
@@ -204,6 +269,25 @@ export function IndependentAdviceSection() {
   );
 }
 
+/* ============================================================
+   Team quote (gated)
+   ============================================================ */
+
+/**
+ * A quote attributed to The Zahra Trust team has to be a real quote supplied by
+ * The Zahra Trust. Nothing may be written on their behalf and presented as
+ * theirs, so this follows the same placeholder convention as the provider list:
+ * while the value is unresolved the surface renders nothing at all.
+ *
+ * To enable: replace both strings and the section appears. Nothing else changes.
+ */
+export const TEAM_QUOTE: { quote: string; attribution: string } | null = {
+  quote: PLACEHOLDER_TEAM_QUOTE,
+  attribution: PLACEHOLDER_TEAM_QUOTE_ATTRIBUTION,
+};
+
+export const teamQuoteAvailable =
+  TEAM_QUOTE !== null && isResolved(TEAM_QUOTE.quote, TEAM_QUOTE.attribution);
 
 /* ============================================================
    Persistent "Important information" block
@@ -235,7 +319,15 @@ export function ImportantInformation({ style }: { style?: CSSProperties }) {
       >
         Important Information
       </h3>
-      <p style={{ margin: "10px 0 0", fontSize: 14, lineHeight: 1.7, color: C.ink, fontFamily: FONT }}>
+      <p
+        style={{
+          margin: "10px 0 0",
+          fontSize: 14,
+          lineHeight: 1.7,
+          color: C.ink,
+          fontFamily: FONT,
+        }}
+      >
         {IMPORTANT_INFORMATION_TEXT}
       </p>
     </div>
@@ -300,7 +392,6 @@ export function FooterEntityDetails({ style }: { style?: CSSProperties }) {
   );
 }
 
-
 /* ============================================================
    Example wording block
    ============================================================ */
@@ -321,7 +412,6 @@ export function ExampleWordingBlock() {
   const wording = hasAddress
     ? `I give to ${UK_ENTITY.legalName}, of ${UK_ENTITY.registeredAddress}, ${UK_ENTITY.registrationNumber}, the sum of GBP ______ (or ______ per cent of my residuary estate) for its general charitable purposes.`
     : "I give to The Zahra Trust, registered charity number 1129501, the sum of GBP ______ (or ______ per cent of my residuary estate) for its general charitable purposes.";
-
 
   async function copy() {
     try {
@@ -347,7 +437,6 @@ export function ExampleWordingBlock() {
   }
 
   return (
-
     <div
       style={{
         marginTop: 28,
@@ -360,7 +449,15 @@ export function ExampleWordingBlock() {
       <h3 style={{ margin: 0, fontSize: 18, fontWeight: 800, color: C.tealDark, fontFamily: FONT }}>
         Example Wording for Your Solicitor
       </h3>
-      <p style={{ margin: "12px 0 0", fontSize: 15, lineHeight: 1.7, color: C.ink, fontFamily: FONT }}>
+      <p
+        style={{
+          margin: "12px 0 0",
+          fontSize: 15,
+          lineHeight: 1.7,
+          color: C.ink,
+          fontFamily: FONT,
+        }}
+      >
         If you decide to include The Zahra Trust, your solicitor will need our full legal name,
         registered address and registration number. You can pass them the wording below.
       </p>
@@ -396,7 +493,15 @@ export function ExampleWordingBlock() {
           {copied ? "Copied" : "Copy Wording"}
         </button>
       </div>
-      <p style={{ margin: "14px 0 0", fontSize: 14, lineHeight: 1.65, color: C.muted, fontFamily: FONT }}>
+      <p
+        style={{
+          margin: "14px 0 0",
+          fontSize: 14,
+          lineHeight: 1.65,
+          color: C.muted,
+          fontFamily: FONT,
+        }}
+      >
         This is example wording only. It is not legal advice and it has not been drafted for your
         circumstances. Your solicitor should draft the clause that goes into your Will.
       </p>

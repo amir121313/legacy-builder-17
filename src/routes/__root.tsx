@@ -110,9 +110,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "stylesheet", href: appCss },
       { rel: "preconnect", href: "https://fonts.googleapis.com" },
       { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+      // Lato for display, Open Sans for body: the For Lebanon pairing.
+      //
+      // Playfair Display was previously requested here and used only inside
+      // code gated off by hadithCitationApproved and testimonialApproved, so an
+      // entire font family was downloaded on every page load and never painted.
+      // Pull quotes now use Georgia, which is a system font and costs nothing.
       {
         rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Open+Sans:wght@400;600;700&family=Playfair+Display:ital,wght@0,600;1,600&display=swap",
+        href: "https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Open+Sans:wght@400;600;700;800&display=swap",
       },
     ],
   }),

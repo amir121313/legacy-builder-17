@@ -1,6 +1,14 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+
+/* The Zahra Trust design system. Tokens then patterns, both taken from the For
+   Lebanon campaign page, which the client confirmed as the basis for all TZT
+   pages. Page code composes from these; it does not redeclare colours. */
+@import "./styles/tzt-tokens.css";
+@import "./styles/tzt-patterns.css";
+@import "./styles/legacy-page.css";
+
 @import "./legacy-questionnaire/styles/questionnaire.css";
 
 @custom-variant dark (&:is(.dark *));
@@ -9,14 +17,16 @@
    (text-teal-deep, bg-gold, bg-ivory, text-ink, font-serif, shadow-soft).
    Values mirror the landing-page palette so the two surfaces share one
    visual language. */
+/* Literal values, matching src/styles/tzt-tokens.css. Tailwind v4 needs literals
+   here so the opacity modifier syntax (bg-gold/40) keeps working. */
 @theme {
-  --color-teal: #00A8A8;
-  --color-teal-deep: #0C6980;
-  --color-gold: #00C4B0;
-  --color-ivory: #FFFFFF;
-  --color-ink: #000000;
+  --color-teal: #00a8a8;
+  --color-teal-deep: #0c6980;
+  --color-gold: #dbaf68;
+  --color-ivory: #ffffff;
+  --color-ink: #063642;
   --font-serif: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --shadow-soft: 0 10px 30px -10px rgba(12, 105, 128, 0.18);
+  --shadow-soft: 0 10px 30px -10px rgba(6, 54, 66, 0.18);
 }
 
 
@@ -159,25 +169,34 @@
   }
 }
 
-/* ---------- The Zahra Trust brand kit ---------- */
+/* ---------- The Zahra Trust brand kit ----------
+   Canonical values now live in ./styles/tzt-tokens.css. What remains here are
+   the legacy aliases the questionnaire surface still consumes, mapped onto the
+   real tokens so there is exactly one source of truth for every colour.
+
+   Two of these aliases were the cause of the page reading flat next to For
+   Lebanon and are corrected in the mapping:
+     --tzt-gold  was #00C4B0, a mint teal, so the page had no warm accent at all.
+                 It now resolves to the real amber.
+     --tzt-ink   was #000000. Pure black is harsher and carries none of the
+                 brand hue. It now resolves to the deep teal-black. */
 :root {
-  --tzt-cream: #EDE8E4;       /* light cream, alt section bg */
-  --tzt-cream-2: #B0F3EE;     /* soft mint teal */
-  --tzt-ink: #000000;         /* primary text */
-  --tzt-muted: #3C557C;       /* secondary text */
-  --tzt-line: #D7ECEE;        /* hairlines in teal tone */
-  --tzt-teal: #00A8A8;        /* primary brand teal */
-  --tzt-teal-dark: #0C6980;   /* dark teal */
-  --tzt-teal-deep: #0C6980;   /* deepest teal, hero/footer */
-  --tzt-teal-soft: #F7FCFC;   /* very light background */
-  --tzt-gold: #00C4B0;        /* mint accent (no gold in brand kit) */
-  --tzt-burgundy: #C02357;    /* special highlights only */
-  --tzt-emergency: #B43006;   /* emergency/shahadat only */
-  --font-display: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-sans: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tzt-cream: #EDE8E4;              /* light cream, alt section bg */
+  --tzt-cream-2: var(--tzt-mint);
+  --tzt-muted: var(--tzt-slate);
+  --tzt-teal-soft: var(--tzt-mint-soft);
+  --tzt-gold: var(--tzt-amber);
+  --tzt-burgundy: var(--tzt-berry);
+  --tzt-emergency: #B43006;          /* emergency/shahadat only */
+  --font-display: var(--tzt-font-display);
+  --font-sans: var(--tzt-font-sans);
 }
 
-body { font-family: var(--font-sans); font-weight: 400; }
+body {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  color: var(--tzt-ink);
+}
 
 /* Display + headings: Lato 900 (Black). H2/H3 Lato Bold (700). Body Lato
    Regular (400). Supporting Lato Light (300). */
@@ -200,13 +219,15 @@ div.font-display {
 }
 .font-sans-tzt { font-family: var(--font-sans); }
 
-/* Reveal-on-scroll */
-.tzt-reveal { opacity: 0; transform: translateY(14px); transition: opacity 900ms cubic-bezier(.16,.84,.27,1), transform 900ms cubic-bezier(.16,.84,.27,1); }
-.tzt-reveal.is-in { opacity: 1; transform: none; }
-
-@media (prefers-reduced-motion: reduce) {
-  .tzt-reveal { opacity: 1; transform: none; transition: none; }
-}
+/* Reveal-on-scroll now lives in ./styles/tzt-patterns.css.
+ *
+ * A previous .tzt-reveal block here set opacity: 0 and expected an .is-in class
+ * to restore it, but nothing in the codebase ever added .is-in, so any element
+ * carrying .tzt-reveal was permanently invisible. It went unnoticed because the
+ * page used its own .tzt-fade/.tzt-in pair instead and never applied this class.
+ * Removed rather than kept, because two competing definitions of one class name
+ * is how that lands again. The pattern library version is print safe and has a
+ * watchdog for browsers where IntersectionObserver does not deliver. */
 
 /* Subtle warm grain (no asset, pure gradient) */
 .tzt-cream-bg {

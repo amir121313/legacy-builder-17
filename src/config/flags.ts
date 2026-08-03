@@ -31,7 +31,6 @@ export const hadithCitationApproved = false;
  */
 export const namedContactApproved = true;
 
-
 /**
  * True when every supplied value is a resolved, non-placeholder string.
  * Placeholders are written in the codebase as "AWAITING ... FROM ARJ".
@@ -43,7 +42,9 @@ export function isResolved(...values: (string | undefined | null)[]): boolean {
 }
 
 /** Names of the unresolved placeholders among the given labelled values. */
-export function unresolvedPlaceholders(entries: Record<string, string | undefined | null>): string[] {
+export function unresolvedPlaceholders(
+  entries: Record<string, string | undefined | null>,
+): string[] {
   return Object.entries(entries)
     .filter(([, v]) => !isResolved(v ?? ""))
     .map(([k]) => k);
@@ -53,3 +54,24 @@ export function unresolvedPlaceholders(entries: Record<string, string | undefine
  * Covers any claim that content has been reviewed by scholars.
  */
 export const scholarReviewClaimApproved = false;
+
+/**
+ * Covers every quantified factual or impact claim on the page.
+ *
+ * ARJ's compliance review was about legal, tax and investment wording, but the
+ * same exposure applies to numbers: CAP 3.1 and the Fundraising Code both
+ * require that factual claims be substantiated, and unsupported impact figures
+ * are the most commonly upheld complaint category against charity advertising.
+ *
+ * While this is false, each affected surface renders WITHOUT the number rather
+ * than disappearing, so the page reads correctly either way. Three claims are
+ * gated and each needs a source and a period before the flag flips:
+ *
+ *   1. "91% of every pound reaches those we serve"
+ *        needs: financial year, and the published accounts it comes from.
+ *   2. "Holds ECOSOC consultative status with the United Nations"
+ *        needs: year granted. The status itself is a matter of public record.
+ *   3. "a water well that serves 200+ families for decades"
+ *        needs: the programme figure this is drawn from.
+ */
+export const impactClaimsApproved = false;
