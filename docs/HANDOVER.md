@@ -39,23 +39,33 @@ The official TZT asset pack is wired in. There are **no placeholder or broken
 images left**: the Lovable CDN pointer files that 404d outside Lovable are gone,
 and every image is a real bundled import that works in development and production.
 
-- Originals:  (never imported, so never bundled)
-- Pipeline:  (scripts/optimise-images.mjs, needs sharp)
-- Generated:  and  — both COMMITTED,
-  so no deploy host has to compile a native binary
-- Alt text:  — hand written, edit it there
-- Rendering: 
-To add or change an image: drop it in , add its alt text,
-run , and reference the new key.
+| Where | What |
+|---|---|
+| `src/assets/source/` | Untouched originals. Never imported, so never bundled. |
+| `scripts/optimise-images.mjs` | The pipeline. Run with `npm run images`. Needs `sharp`. |
+| `src/assets/optimised/` | Generated variants. **Committed on purpose.** |
+| `src/assets/images.ts` | Generated manifest. **Committed.** Do not hand edit. |
+| `src/assets/alt-text.ts` | Alt text. Hand written. **Edit it here.** |
+| `src/components/img.tsx` | The only way images are rendered. |
 
-**Three images in the pack are unused** and described in alt-text.ts ready for use:
-, , . Two are small (257x215 and
-194x259) so they suit small squares only.
+Both generated outputs are committed so that no deploy host ever has to compile a
+native binary. `sharp` is a developer-only devDependency.
 
-**Fatima's portrait is in and keyed to her contact record**, not to the page. It
-appears automatically when  is swapped to  on 17 August;
-until then the cover contact gets a monogram, because one person's face above
-another person's name is a misrepresentation rather than a placeholder.
+**To add or change an image:** drop it in `src/assets/source/`, add its alt text to
+`alt-text.ts`, run `npm run images`, then reference the new key.
+
+**Delivered bytes for a desktop pageview: 4098KB to 333KB, a 92% reduction.**
+The logo alone went from 729KB to 21KB; it had been shipping a 1315x660 PNG to
+render 50px tall.
+
+**Three images in the pack are unused**, already described in `alt-text.ts` and
+ready to use: `tztBoyFoodBox`, `tztGirlBox`, `tztYoungManBox`. Two are small
+(257x215 and 194x259), so they suit small squares only.
+
+**Fatima's portrait is in, and keyed to her contact record rather than to the
+page.** It appears automatically when `NAMED_CONTACT` is swapped to `FATIMA` on
+17 August. Until then the cover contact gets a monogram, because one person's face
+above another person's name is a misrepresentation, not a placeholder.
 
 **Still needed for the hero at very large viewports.** The family legacy image is
 1600px wide, which covers up to about a 1600px viewport at 1x. On a 2560px display
