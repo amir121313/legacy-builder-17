@@ -592,3 +592,101 @@
     display: none !important;
   }
 }
+
+/* ============================================================
+   Trust section photography
+   ============================================================ */
+
+.tzt-trust-photos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 36px 0 0;
+}
+.tzt-trust-photos li {
+  border-radius: var(--tzt-r-lg);
+  overflow: hidden;
+  border: 1px solid var(--tzt-line);
+  box-shadow: var(--tzt-shadow-sm);
+  aspect-ratio: 3 / 2;
+}
+.tzt-trust-photos picture,
+.tzt-trust-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (max-width: 760px) {
+  .tzt-trust-photos {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   <picture> plumbing
+
+   The Img component wraps every image in <picture>, which is an inline element
+   and would otherwise break the absolutely positioned fills the tiles, hero and
+   closing band rely on. These rules make the wrapper transparent to layout so
+   markup that previously held a bare <img> keeps working.
+   ============================================================ */
+
+.tzt-hero-bg picture,
+.tzt-closing-bg picture,
+.tzt-tile picture,
+.tzt-photo-quad picture {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.tzt-hero-bg picture img,
+.tzt-closing-bg picture img,
+.tzt-tile picture img,
+.tzt-photo-quad picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tzt-logo-box picture,
+.tzt-hero-card-head picture,
+.tzt-contact-portrait picture {
+  display: block;
+}
+.tzt-logo-box picture {
+  height: 100%;
+}
+.tzt-contact-portrait picture,
+.tzt-contact-portrait picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/*
+ * The cover sits in a flex row, and <picture> is now the flex item rather than
+ * the <img>. Two things follow and both are needed:
+ *
+ *   flex: none  - the picture would otherwise shrink to its content's minimum.
+ *   width       - Tailwind's preflight sets img { max-width: 100% }, so once the
+ *                 picture had shrunk the img was clamped to the picture's width
+ *                 and rendered at 30px instead of 84px. Sizing the picture, not
+ *                 just the img, is what actually fixes it.
+ */
+.tzt-hero-card-head picture {
+  flex: none;
+  width: 84px;
+}
+.tzt-hero-card-head picture img {
+  width: 100%;
+  height: auto;
+  border-radius: 3px;
+  box-shadow: 0 10px 22px -10px rgba(6, 54, 66, 0.5);
+  transform: rotate(-2deg);
+}
+@media (max-width: 767.98px) {
+  .tzt-hero-card-head picture {
+    width: 68px;
+  }
+}

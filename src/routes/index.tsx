@@ -88,30 +88,34 @@ import {
   track,
 } from "@/lib/analytics";
 
-import zahraLogo from "@/assets/zahra-trust-logo.png.asset.json";
-import fatimaPortrait from "@/assets/fatima-circle-320.png.asset.json";
+import { Img } from "@/components/img";
 
-import tzt11 from "@/assets/tzt-11.png.asset.json";
-import tzt13 from "@/assets/tzt-13.png.asset.json";
-import tzt14 from "@/assets/tzt-14.png.asset.json";
-import tzt12 from "@/assets/tzt-12.png.asset.json";
-import tzt17 from "@/assets/tzt-17.png.asset.json";
-import tzt18 from "@/assets/tzt-18.png.asset.json";
-import ukCover from "@/assets/legacy-of-zahra-uk-cover.png.asset.json";
-import wellWaterImg from "@/assets/impact-well-water.jpg.asset.json";
-import orphanCaredForImg from "@/assets/impact-orphan-cared-for.jpg.asset.json";
-import widowTrainingImg from "@/assets/impact-widow-vocational-training.jpg.asset.json";
-import familyLegacyImg from "@/assets/leaving-a-gift-family-legacy.jpg.asset.json";
-
-// Approved TZT media bank mapping
-const impactWater = wellWaterImg.url; // Bamyan water aid, two girls collecting clean water
-const impactOrphan = orphanCaredForImg.url; // young boy held in his mother's arms
-const impactWidow = widowTrainingImg.url; // widow at a sewing machine, vocational training
-const impactTraining = tzt12.url; // TZT Midwifery Training Programme, Afghanistan
-const heroAtmosphere = tzt18.url; // atmospheric portrait with TZT aid
-const giftFamilyLegacy = familyLegacyImg.url; // mother and three daughters
-const communityPortrait = tzt14.url; // TZT community portrait
-const ramadanParcels = tzt11.url; // families receiving Ramadan food parcels
+/*
+ * IMAGERY
+ *
+ * All images now come from the official TZT asset pack, bundled through
+ * src/assets/images.ts. They previously came from Lovable CDN pointer files
+ * (*.asset.json resolving to /__l5e/...), which resolve only inside Lovable, so
+ * every one of the thirteen referenced images 404d in local development and in
+ * any production build. Real imports work in both.
+ *
+ * Placement is chosen for what each photograph argues, not filled in arbitrarily.
+ * The one decision worth recording is the hero.
+ *
+ * The hero was an aid-delivery photograph, which is an APPEAL image: it says
+ * somebody needs help now. A legacy page is not an appeal. The reader is being
+ * asked to think about their own death and what continues after it, so the hero
+ * has to argue continuity, and the pack contains exactly one multi-generational
+ * family photograph. It is also the largest file in the pack at 1600x1200, which
+ * is the only one that survives full-bleed without upscaling. Both reasons point
+ * the same way.
+ *
+ * Two photographs are used twice, at deliberately different treatments:
+ *   - the family legacy image: full-bleed under a heavy dark scrim in the hero,
+ *     and as a small square in the gift quad. At those two scales it reads as a
+ *     motif rather than as repetition.
+ *   - the aid-delivery image: gift quad and trust section.
+ */
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -643,7 +647,9 @@ function TopNav() {
               declared dimensions, so reserving the space here stops the highest
               element on the page from shifting while it loads. */}
           <span className="tzt-logo-box">
-            <img src={zahraLogo.url} alt="The Zahra Trust" decoding="async" draggable={false} />
+            {/* Above the fold, so eager and high priority. 21KB as AVIF at 320w,
+                against 729KB for the original PNG it replaces. */}
+            <Img image="zahraTrustLogo" sizes="150px" priority />
           </span>
         </a>
 
@@ -874,15 +880,20 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
         panel with white text at 14.9:1 rather than breaking. onError hides the
         element so no broken image indicator can appear over the scrim.
       */}
+      {/*
+        A mother and her three daughters, under a deep teal scrim.
+
+        alt="" is deliberate and correct here. The photograph is doing atmospheric
+        work behind text that already carries the whole message, and the same image
+        appears as described content in the gift section further down, so a screen
+        reader user loses nothing and is spared hearing it twice. The wrapper is
+        aria-hidden for the same reason.
+
+        The section itself is deep teal, so if the image ever fails the hero
+        degrades to a solid panel with white text at 14.9:1 rather than breaking.
+      */}
       <div aria-hidden className="tzt-hero-bg">
-        <img
-          src={heroAtmosphere}
-          alt=""
-          decoding="async"
-          onError={(e) => {
-            e.currentTarget.style.display = "none";
-          }}
-        />
+        <Img image="leavingAGiftFamilyLegacy" alt="" sizes="100vw" priority />
         <span className="tzt-hero-scrim" />
       </div>
 
@@ -1021,14 +1032,9 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
           ) : (
             <>
               <div className="tzt-hero-card-head">
-                <img
-                  src={ukCover.url}
-                  alt="Cover of the Legacy of Zahra (sa) Islamic Wills Guide, United Kingdom edition"
-                  decoding="async"
-                  onError={(e) => {
-                    e.currentTarget.style.display = "none";
-                  }}
-                />
+                {/* The guide cover, wherever the guide is referenced. Above the
+                    fold, so priority. Renders at 84px, served at 360w for 2x. */}
+                <Img image="legacyOfZahraGuideCover" sizes="84px" priority />
                 <div>
                   <h2 className="tzt-h3" style={{ fontSize: "1.16rem" }}>
                     The Islamic Will Guide
@@ -1598,20 +1604,17 @@ function ImpactSection() {
       b: impactClaimsApproved
         ? "A share of your estate can fund a solar powered water well that serves 200+ families for decades. One Will. Lifetimes of clean water."
         : "A share of your estate can fund a solar powered water well that serves a whole community long after your lifetime. One Will. Lifetimes of clean water.",
-      img: impactWater,
-      alt: "Two young girls in Bamyan, Afghanistan collecting clean water at a Zahra Trust water point",
+      img: "impactWellBamyan" as const,
     },
     {
       t: "An Orphan Cared For",
       b: "Your estate gift keeps an orphan cared for year after year, with education, meals and care, long after your lifetime.",
-      img: impactOrphan,
-      alt: "A young boy held in his mother's arms at a Zahra Trust distribution",
+      img: "impactOrphan" as const,
     },
     {
       t: "A Widow's Independence Restored",
       b: "Your bequest can fund vocational training for a widow, restoring her income and her dignity, year after year.",
-      img: impactWidow,
-      alt: "A widow at a sewing machine during Zahra Trust vocational training",
+      img: "impactWidowTraining" as const,
     },
     /*
      * Replaces "Relief That Arrives in Hours", which was wrong for this product.
@@ -1625,8 +1628,7 @@ function ImpactSection() {
     {
       t: "A Skill That Outlives the Teacher",
       b: "Training a midwife does not end with her. She delivers safely for decades and teaches the women who come after her, long after your lifetime.",
-      img: impactTraining,
-      alt: "A trainee on The Zahra Trust midwifery training programme in Afghanistan",
+      img: "tztMidwifery" as const,
     },
   ];
 
@@ -1691,12 +1693,13 @@ function ImpactSection() {
           {tiles.map((t) => (
             <Reveal as="li" key={t.t} style={{ height: "100%" }}>
               <div className="tzt-tile">
-                <img
+                {/* Two-up on desktop inside a 1060px container, full width below
+                    860px. Alt text comes from the manifest so there is one place
+                    to correct a description. */}
+                <Img
+                  image={t.img}
                   className="tzt-tile-media"
-                  src={t.img}
-                  alt={t.alt}
-                  loading="lazy"
-                  decoding="async"
+                  sizes="(max-width: 860px) 100vw, 510px"
                 />
                 <span className="tzt-tile-scrim" aria-hidden />
                 <div className="tzt-tile-body">
@@ -1987,15 +1990,21 @@ function WriteWillSection() {
    ============================================================ */
 function GiftSection() {
   const callback = useContext(CallbackCtx);
+  /*
+   * The gift quad, in reading order.
+   *
+   * The family legacy photograph leads, because this is the section about leaving
+   * a gift in a Will and it is the only image in the pack that argues generational
+   * continuity rather than immediate need. The other three carry the Zahra Trust
+   * mark in the photograph itself, which does quiet trust work next to the example
+   * wording and the charity number sitting immediately to the left of them.
+   */
   const impactTiles = [
-    {
-      img: giftFamilyLegacy,
-      alt: "A mother and her three daughters supported by Zahra Trust donors",
-    },
-    { img: communityPortrait, alt: "A family supported by The Zahra Trust" },
-    { img: tzt17.url, alt: "Aid delivered to a family's home by The Zahra Trust" },
-    { img: tzt13.url, alt: "A child holding a Zahra Trust aid box" },
-  ];
+    "leavingAGiftFamilyLegacy",
+    "tztBoyBoxWinter",
+    "tztAidDelivery",
+    "tztWorkerChildren",
+  ] as const;
 
   return (
     <section id="gift" className="tzt-sec-lg" style={{ background: T.white }}>
@@ -2075,9 +2084,11 @@ function GiftSection() {
 
           <Reveal>
             <div className="tzt-photo-quad">
-              {impactTiles.map((t) => (
-                <div key={t.alt}>
-                  <img src={t.img} alt={t.alt} loading="lazy" decoding="async" />
+              {impactTiles.map((key) => (
+                <div key={key}>
+                  {/* Measured: 198px in the 1060px container, 176px at 966px,
+                      and 45vw in the two-up below 900px. */}
+                  <Img image={key} sizes="(max-width: 900px) 45vw, 200px" />
                   <span aria-hidden />
                 </div>
               ))}
@@ -2250,6 +2261,24 @@ function TrustSection() {
           ))}
         </ul>
 
+        {/*
+          Two photographs supporting the two claims that are about delivery rather
+          than governance: our own teams, and aid reaching a door. Both carry the
+          Zahra Trust mark inside the photograph, which is why they belong in the
+          trust section specifically. Everything else here is a governance claim
+          that a photograph cannot evidence, so it is left as text.
+        */}
+        <Reveal>
+          <ul className="tzt-trust-photos tzt-plain-list">
+            <li>
+              <Img image="tztWorkerChildren" sizes="(max-width: 760px) 100vw, 500px" />
+            </li>
+            <li>
+              <Img image="tztAidDelivery" sizes="(max-width: 760px) 100vw, 500px" />
+            </li>
+          </ul>
+        </Reveal>
+
         {/* Gated. A quote attributed to the TZT team has to be a real quote
             supplied by TZT, so the slot renders nothing until one is. */}
         {teamQuoteAvailable && TEAM_QUOTE ? (
@@ -2334,15 +2363,17 @@ function NamedContactSection() {
             aria-label={`Email ${contact.name} about leaving a gift`}
             className="tzt-contact-portrait"
           >
-            {contact.portraitAvailable ? (
-              <img
-                src={fatimaPortrait.url}
-                alt={`${contact.name}, ${contact.role}`}
-                width={160}
-                height={160}
-                loading="lazy"
-                decoding="async"
-              />
+            {/*
+              Fatima's portrait renders wherever the page names Fatima, and only
+              there. The gate is portraitAvailable on the contact record rather
+              than a page-level flag, because the pack contains one portrait and
+              the page currently names the cover contact until 17 August. Putting
+              her face above somebody else's name would be worse than a monogram,
+              so the monogram is the fallback. Swap NAMED_CONTACT to FATIMA in
+              src/config/contact.ts and the portrait appears with no other change.
+            */}
+            {contact.portraitAvailable && contact.portrait ? (
+              <Img image={contact.portrait} sizes="152px" />
             ) : (
               <Monogram name={contact.name} size={152} />
             )}
@@ -2662,7 +2693,9 @@ function ClosingCTASection() {
   return (
     <section id="closing-cta" className="tzt-sec-lg tzt-closing">
       <div aria-hidden className="tzt-closing-bg">
-        <img src={ramadanParcels} alt="" loading="lazy" decoding="async" />
+        {/* Children beside a Zahra Trust Ramadan parcel, at 28% opacity under a
+            radial scrim. Decorative: the band carries its message in text. */}
+        <Img image="tztSyriaRamadan" alt="" sizes="100vw" />
         <span />
       </div>
       <div className="tzt-wrap" style={{ position: "relative", textAlign: "center" }}>
@@ -2771,7 +2804,7 @@ function SiteFooter() {
         <div className="tzt-footer-grid">
           <div className="tzt-footer-brand">
             <span className="tzt-logo-box tzt-logo-box-footer">
-              <img src={zahraLogo.url} alt="The Zahra Trust" loading="lazy" decoding="async" />
+              <Img image="zahraTrustLogo" sizes="150px" />
             </span>
 
             {/* The delivery efficiency figure and the ECOSOC status are both

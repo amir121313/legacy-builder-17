@@ -106,6 +106,21 @@
 .tzt-hero .tzt-eyebrow {
   color: var(--tzt-on-dark-eyebrow);
 }
+
+/*
+ * teal-deep is a LIGHTER dark surface than ink, and --tzt-on-dark-eyebrow was
+ * chosen against ink. Measured 3.72:1 on the intention section, which fails at
+ * 12.8px. Mint gives 5.75:1 on the same background.
+ *
+ * Both dark surfaces on this page therefore need their own eyebrow colour, and
+ * they are listed separately rather than sharing one so that adding a third dark
+ * surface forces the same decision instead of inheriting a value that happens to
+ * be wrong for it.
+ */
+.tzt-deep .tzt-eyebrow,
+.tzt-contact-band .tzt-eyebrow {
+  color: var(--tzt-mint);
+}
 .tzt-eyebrow::before {
   content: "";
   width: 22px;

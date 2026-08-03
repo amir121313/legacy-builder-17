@@ -30,3 +30,7 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Optimised image variants are COMMITTED on purpose: sharp is a developer-only
+# devDependency and no deploy host should have to compile a native binary to
+# produce them. Do not add src/assets/optimised/ here.

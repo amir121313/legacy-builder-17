@@ -1,3 +1,5 @@
+import type { ImageKey } from "@/assets/images";
+
 /**
  * The named legacy contact for the UK region.
  *
@@ -35,13 +37,19 @@ export type NamedContact = {
   /** Mailbox for legacy enquiries. */
   email: string;
   /**
-   * True only when an approved portrait for THIS person is present in
-   * src/assets. False falls back to a monogram.
+   * True only when an approved portrait of THIS person exists. False falls back
+   * to a monogram, which is the right outcome: a monogram is neutral, whereas one
+   * person's face above another person's name is a misrepresentation.
    */
   portraitAvailable: boolean;
+  /**
+   * Key into src/assets/images.ts. Tied to the person rather than to the page so
+   * the portrait cannot be shown next to the wrong name.
+   */
+  portrait?: ImageKey;
 };
 
-/** Cover arrangement in place until 17 August 2026. */
+/** Cover arrangement in place until 17 August 2026. No portrait in the pack. */
 const AZHAR: NamedContact = {
   name: "Azhar",
   role: "Donor Relations, The Zahra Trust",
@@ -49,12 +57,13 @@ const AZHAR: NamedContact = {
   portraitAvailable: false,
 };
 
-/** Resumes 17 August 2026. Portrait already approved and in src/assets. */
+/** Resumes 17 August 2026. Portrait supplied in the official TZT asset pack. */
 const FATIMA: NamedContact = {
   name: "Fatima Gulamali",
   role: "Donor Relations, The Zahra Trust",
   email: "legacy@zahratrust.com",
   portraitAvailable: true,
+  portrait: "fatimaCircle320",
 };
 
 /**
