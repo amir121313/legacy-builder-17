@@ -1,0 +1,594 @@
+/**
+ * Legacy of Zahra (sa) UK — conversion surfaces.
+ *
+ * The sections added to close the conversion gaps in the CRO audit, kept in
+ * their own file so the original page styles stay readable and so these can be
+ * reviewed as a set:
+ *
+ *   - scroll progress            wayfinding on a very long page
+ *   - format chooser             printed guide by post
+ *   - contact contract           the fear-of-being-pursued fix
+ *   - solicitor handoff          the express lane for the highest value visitor
+ *   - family reassurance         the objection, promoted out of the FAQ
+ *   - with / without a Will      cost of inaction, paired with its remedy
+ *   - intention step             the missing rung in the funnel
+ *   - embedded advice, video     folded and gated surfaces
+ *
+ * Requires tzt-tokens.css and tzt-patterns.css.
+ */
+
+/* ============================================================
+   Scroll progress
+   ============================================================ */
+
+.tzt-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 200;
+  pointer-events: none;
+  background: transparent;
+}
+.tzt-progress::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  /* Driven by a custom property written from a rAF loop, so a value that changes
+     every frame never re-renders the React tree. */
+  transform: scaleX(var(--tzt-progress, 0));
+  background: linear-gradient(90deg, var(--tzt-teal) 0%, var(--tzt-amber) 100%);
+}
+
+/* ============================================================
+   Format chooser and address fields
+   ============================================================ */
+
+.tzt-format-set,
+.tzt-stage-set {
+  border: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.tzt-format-set legend,
+.tzt-stage-set legend {
+  font-family: var(--tzt-font-sans);
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--tzt-ink);
+  margin-bottom: 8px;
+  padding: 0;
+}
+.tzt-format-set label,
+.tzt-stage {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px;
+  border: 1.5px solid var(--tzt-line);
+  border-radius: var(--tzt-r-sm);
+  cursor: pointer;
+  min-height: 48px;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease;
+}
+.tzt-format-set label[data-selected],
+.tzt-stage[data-selected] {
+  border-color: var(--tzt-teal-deep);
+  background: var(--tzt-mint-soft);
+}
+.tzt-format-set input,
+.tzt-stage input {
+  margin-top: 2px;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  accent-color: var(--tzt-teal-deep);
+}
+.tzt-format-set span {
+  display: grid;
+  gap: 2px;
+}
+.tzt-format-set strong {
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--tzt-ink);
+}
+.tzt-format-set em {
+  font-style: normal;
+  font-size: 0.82rem;
+  color: var(--tzt-slate);
+}
+
+.tzt-address-group {
+  display: grid;
+  gap: 14px;
+}
+.tzt-field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+@media (max-width: 480px) {
+  .tzt-field-pair {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ============================================================
+   Contact contract and post-conversion next step
+   ============================================================ */
+
+.tzt-contract {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--tzt-r-sm);
+  background: var(--tzt-mint-soft);
+  border: 1px solid var(--tzt-line);
+  font-size: 0.84rem;
+  line-height: 1.55;
+  color: var(--tzt-ink);
+  text-align: left;
+}
+.tzt-contract svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tzt-teal-deep);
+}
+
+.tzt-next-step {
+  margin-top: 20px;
+  padding: 18px;
+  border-radius: var(--tzt-r);
+  background: var(--tzt-mint-soft);
+  border: 1px solid var(--tzt-line);
+  text-align: left;
+}
+.tzt-next-step p {
+  margin: 0 0 14px;
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--tzt-ink);
+}
+
+/* ============================================================
+   Solicitor handoff: the express lane
+   ============================================================ */
+
+.tzt-handoff-strip {
+  background: var(--tzt-ink);
+  color: var(--tzt-on-dark);
+  padding: 14px 0;
+}
+.tzt-handoff-strip .tzt-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  text-align: center;
+}
+.tzt-handoff-strip p {
+  margin: 0;
+  font-size: 0.94rem;
+  color: var(--tzt-on-dark-mint);
+}
+.tzt-handoff-strip strong {
+  color: var(--tzt-on-dark);
+}
+.tzt-handoff-link {
+  background: none;
+  border: none;
+  padding: 4px 0;
+  font-family: var(--tzt-font-sans);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--tzt-amber);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.tzt-handoff-link:hover {
+  color: var(--tzt-paper);
+}
+
+.tzt-handoff-details dl {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 4px;
+}
+.tzt-handoff-details dl > div {
+  display: grid;
+  gap: 2px;
+  padding: 12px 14px;
+  background: var(--tzt-mint-soft);
+  border: 1px solid var(--tzt-line);
+  border-radius: var(--tzt-r-sm);
+}
+.tzt-handoff-details dt {
+  font-size: 0.76rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tzt-teal-deep);
+}
+.tzt-handoff-details dd {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--tzt-ink);
+}
+
+/* ============================================================
+   Family reassurance panel
+   ============================================================ */
+
+.tzt-family-panel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 22px;
+  align-items: start;
+  margin-top: 26px;
+  padding: 26px 28px;
+  background: var(--tzt-paper);
+  border: 1px solid var(--tzt-line);
+  border-left: 4px solid var(--tzt-berry);
+  border-radius: 0 var(--tzt-r-lg) var(--tzt-r-lg) 0;
+  box-shadow: var(--tzt-shadow-sm);
+  text-align: left;
+}
+.tzt-family-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  background: rgba(192, 35, 87, 0.1);
+  color: var(--tzt-berry);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+.tzt-family-panel p {
+  margin: 10px 0 0;
+  font-size: 1rem;
+  line-height: 1.7;
+  color: var(--tzt-slate);
+}
+@media (max-width: 620px) {
+  .tzt-family-panel {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 22px 20px;
+  }
+}
+
+/* ============================================================
+   With a Will / Without a Will
+   ============================================================ */
+
+.tzt-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: stretch;
+}
+.tzt-compare > * {
+  height: 100%;
+}
+.tzt-compare-card {
+  height: 100%;
+  padding: 28px 26px;
+  border-radius: var(--tzt-r-lg);
+  border: 1px solid var(--tzt-line);
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+}
+.tzt-compare-card.is-with {
+  background: var(--tzt-mint-soft);
+  border-color: rgba(12, 105, 128, 0.28);
+}
+.tzt-compare-card.is-without {
+  background: var(--tzt-paper);
+}
+.tzt-compare-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 16px;
+  font-family: var(--tzt-font-sans);
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--tzt-ink);
+}
+.tzt-compare-card.is-with .tzt-compare-head svg {
+  color: var(--tzt-teal-deep);
+}
+/* Deliberately not red. A warning colour tips this section from information into
+   pressure, and undue pressure is a Code of Fundraising Practice problem as well
+   as the wrong register next to somebody's death. */
+.tzt-compare-card.is-without .tzt-compare-head svg {
+  color: var(--tzt-slate);
+}
+.tzt-compare-card ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 11px;
+  flex: 1;
+}
+.tzt-compare-card li {
+  position: relative;
+  padding-left: 18px;
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: var(--tzt-slate);
+}
+.tzt-compare-card li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tzt-line);
+}
+.tzt-compare-card.is-with li::before {
+  background: var(--tzt-teal);
+}
+.tzt-compare-card.is-with .tzt-btn {
+  margin-top: 22px;
+}
+.tzt-compare-source {
+  margin: 20px 0 0;
+  font-size: 0.84rem;
+  line-height: 1.6;
+  color: var(--tzt-slate);
+}
+
+@media (max-width: 760px) {
+  .tzt-compare {
+    grid-template-columns: 1fr;
+  }
+  /*
+    The remedy comes FIRST on narrow screens.
+
+    Mortality salience strengthens legacy behaviour only when a route to
+    continuity is offered in the same moment; presented alone it triggers
+    avoidance instead. Side by side columns guarantee that on desktop, but
+    stacked columns can be read one at a time, so the order has to put the
+    remedy in front of the loss.
+  */
+  .tzt-compare-with {
+    order: 1;
+  }
+  .tzt-compare-without {
+    order: 2;
+  }
+}
+
+/* ============================================================
+   Intention step
+   ============================================================ */
+
+.tzt-intention-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 48px;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .tzt-intention-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+.tzt-intention-card {
+  background: var(--tzt-paper);
+  border-radius: var(--tzt-r-lg);
+  padding: 28px 26px;
+  box-shadow: 0 30px 60px -30px rgba(2, 24, 30, 0.5);
+}
+.tzt-intention-form {
+  display: grid;
+  gap: 18px;
+  text-align: left;
+}
+.tzt-stage {
+  font-size: 0.93rem;
+  line-height: 1.5;
+  color: var(--tzt-ink);
+}
+
+/* Reassurance tied to the choice, so it arrives at the moment the worry does
+   rather than as generic small print at the bottom. */
+.tzt-stage-hint {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: var(--tzt-r-sm);
+  background: rgba(0, 168, 168, 0.09);
+  border: 1px solid var(--tzt-line);
+  font-size: 0.86rem;
+  line-height: 1.6;
+  color: var(--tzt-ink);
+}
+
+.tzt-intention-fields {
+  display: grid;
+  gap: 14px;
+}
+
+.tzt-intention-done {
+  text-align: center;
+}
+.tzt-intention-done .tzt-tick {
+  display: flex;
+}
+.tzt-intention-done p {
+  margin: 12px 0 0;
+  font-size: 0.96rem;
+  line-height: 1.65;
+  color: var(--tzt-slate);
+  text-align: left;
+}
+.tzt-intention-note {
+  margin-top: 16px !important;
+  padding: 12px 14px;
+  border-radius: var(--tzt-r-sm);
+  background: var(--tzt-mint-soft);
+  border: 1px solid var(--tzt-line);
+  font-size: 0.84rem !important;
+}
+
+.tzt-spin {
+  animation: tzt-spin 900ms linear infinite;
+}
+@keyframes tzt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* The circle promise sits next to the act rather than in a section of its own:
+   what a member receives is the reason to declare an intention. */
+.tzt-circle {
+  margin-top: 4px;
+  padding: 18px 20px;
+  border-radius: var(--tzt-r);
+  background: var(--tzt-mint-soft);
+  border: 1px solid var(--tzt-line);
+}
+.tzt-circle-name {
+  margin: 0 0 6px;
+  font-family: var(--tzt-font-display);
+  font-weight: 900;
+  font-size: 1.1rem;
+  color: var(--tzt-ink);
+}
+.tzt-circle p {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--tzt-slate);
+}
+.tzt-circle ul {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  display: grid;
+  gap: 9px;
+}
+.tzt-circle li {
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--tzt-ink);
+}
+.tzt-circle svg {
+  flex: none;
+  margin-top: 2px;
+  color: var(--tzt-teal-deep);
+}
+
+/* ============================================================
+   Embedded advice, tax pointer, video, misc
+   ============================================================ */
+
+.tzt-advice-wrap {
+  max-width: 68ch;
+  margin: 34px auto 0;
+}
+.tzt-advice-embedded {
+  padding: 24px 26px;
+  border-radius: var(--tzt-r-lg);
+  background: var(--tzt-mint-soft);
+  border: 1px solid var(--tzt-line);
+  text-align: left;
+}
+.tzt-advice-embedded > p:first-child {
+  margin-top: 0 !important;
+}
+
+.tzt-tax-pointer {
+  display: flex;
+  gap: 10px;
+  margin: 26px 0;
+  padding: 16px 18px;
+  border-radius: var(--tzt-r-sm);
+  border: 1px dashed var(--tzt-line);
+  background: var(--tzt-mint-soft);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--tzt-ink);
+}
+
+.tzt-video {
+  margin: 36px auto 0;
+  max-width: 760px;
+}
+.tzt-video video {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: var(--tzt-r-lg);
+  background: var(--tzt-ink);
+  box-shadow: var(--tzt-shadow);
+}
+.tzt-video figcaption {
+  margin-top: 10px;
+  font-size: 0.84rem;
+  color: var(--tzt-slate);
+  text-align: center;
+}
+
+.tzt-light-link {
+  color: var(--tzt-on-dark);
+  text-decoration: underline;
+  font-weight: 700;
+}
+
+/* Mobile alignment, matching the rule in legacy-page.css: headings and short
+   leads centre, anything that is actually read stays left aligned. */
+@media (max-width: 767.98px) {
+  .tzt-compare-card,
+  .tzt-family-panel,
+  .tzt-intention-form,
+  .tzt-intention-card,
+  .tzt-advice-embedded,
+  .tzt-contract,
+  .tzt-next-step,
+  .tzt-handoff-details,
+  .tzt-tax-pointer,
+  .tzt-circle,
+  .tzt-stage,
+  .tzt-format-set label {
+    text-align: left;
+  }
+  .tzt-handoff-strip .tzt-wrap {
+    text-align: center;
+  }
+  .tzt-intention-card {
+    padding: 22px 18px;
+  }
+}
+
+@media print {
+  .tzt-progress,
+  .tzt-handoff-strip {
+    display: none !important;
+  }
+}

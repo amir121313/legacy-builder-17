@@ -165,7 +165,16 @@ export function ProviderList({ providers }: { providers: AdviceProvider[] }) {
    Independent advice section
    ============================================================ */
 
-export function IndependentAdviceSection() {
+/**
+ * @param embedded  When true, renders without its own <section> wrapper and
+ *                  without the heading, for use as step two of "How it works".
+ *                  Folding it in removes a whole section of what is
+ *                  substantively a disclaimer from between the reader and the
+ *                  ask, while keeping every disclosure it makes. The standalone
+ *                  form is retained so the anchor #independent-advice does not
+ *                  break for anyone who has linked to it.
+ */
+export function IndependentAdviceSection({ embedded = false }: { embedded?: boolean } = {}) {
   // The section always renders. Only the provider list is suppressed while
   // fewer than two resolved providers are configured, and the lead in
   // sentence changes so it never points at a list that is not there.
@@ -195,76 +204,86 @@ export function IndependentAdviceSection() {
    * it is, and it is exactly the structural difference ARJ identified between
    * this flow and Macmillan's.
    */
+  const body = (
+    <>
+      {embedded ? null : (
+        <>
+          <p className="tzt-eyebrow">Your solicitor, not ours</p>
+          <h2 className="tzt-h2">Independent advice, acting only for you.</h2>
+        </>
+      )}
+      <p
+        style={{
+          marginTop: 18,
+          fontSize: 16,
+          lineHeight: 1.75,
+          color: C.ink,
+          fontFamily: FONT,
+          maxWidth: "66ch",
+        }}
+      >
+        Your Will is drafted by a solicitor you choose, who acts only for you and on your
+        instructions. That is deliberate. The Zahra Trust does not draft wills, and we are not able
+        to advise you on your Will, your estate or your tax position, so the person holding the pen
+        has no interest in what you decide.{" "}
+        {showProviders
+          ? "If you do not already have a solicitor, the organisations below can help you find one who is independent and regulated."
+          : "If you do not already have a solicitor, you can find one who is independent and regulated through the Law Society of England and Wales or the Solicitors Regulation Authority."}
+      </p>
+      {showProviders ? <ProviderList providers={UK_ADVICE_PROVIDERS} /> : null}
+      {!showProviders ? (
+        <ul
+          style={{
+            listStyle: "none",
+            padding: 0,
+            margin: "20px 0 0",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: 12,
+          }}
+        >
+          <li>
+            <a
+              className="tzt-btn tzt-btn-ghost tzt-btn-inline"
+              href="https://solicitors.lawsociety.org.uk/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Find a solicitor: The Law Society
+            </a>
+          </li>
+          <li>
+            <a
+              className="tzt-btn tzt-btn-ghost tzt-btn-inline"
+              href="https://www.sra.org.uk/consumers/register/"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Check a solicitor: the SRA register
+            </a>
+          </li>
+        </ul>
+      ) : null}
+      <p
+        style={{
+          marginTop: 18,
+          fontSize: 14,
+          lineHeight: 1.65,
+          color: C.muted,
+          fontFamily: FONT,
+        }}
+      >
+        We do not recommend any particular firm and we do not receive any payment for these
+        referrals.
+      </p>
+    </>
+  );
+
+  if (embedded) return <div className="tzt-advice-embedded">{body}</div>;
+
   return (
     <section id="independent-advice" className="tzt-sec tzt-mint">
-      <div className="tzt-wrap tzt-wrap-narrow">
-        <p className="tzt-eyebrow">Your solicitor, not ours</p>
-        <h2 className="tzt-h2">Independent advice, acting only for you.</h2>
-        <p
-          style={{
-            marginTop: 18,
-            fontSize: 16,
-            lineHeight: 1.75,
-            color: C.ink,
-            fontFamily: FONT,
-            maxWidth: "66ch",
-          }}
-        >
-          Your Will is drafted by a solicitor you choose, who acts only for you and on your
-          instructions. That is deliberate. The Zahra Trust does not draft wills, and we are not
-          able to advise you on your Will, your estate or your tax position, so the person holding
-          the pen has no interest in what you decide.{" "}
-          {showProviders
-            ? "If you do not already have a solicitor, the organisations below can help you find one who is independent and regulated."
-            : "If you do not already have a solicitor, you can find one who is independent and regulated through the Law Society of England and Wales or the Solicitors Regulation Authority."}
-        </p>
-        {showProviders ? <ProviderList providers={UK_ADVICE_PROVIDERS} /> : null}
-        {!showProviders ? (
-          <ul
-            style={{
-              listStyle: "none",
-              padding: 0,
-              margin: "20px 0 0",
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 12,
-            }}
-          >
-            <li>
-              <a
-                className="tzt-btn tzt-btn-ghost tzt-btn-inline"
-                href="https://solicitors.lawsociety.org.uk/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Find a solicitor: The Law Society
-              </a>
-            </li>
-            <li>
-              <a
-                className="tzt-btn tzt-btn-ghost tzt-btn-inline"
-                href="https://www.sra.org.uk/consumers/register/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Check a solicitor: the SRA register
-              </a>
-            </li>
-          </ul>
-        ) : null}
-        <p
-          style={{
-            marginTop: 18,
-            fontSize: 14,
-            lineHeight: 1.65,
-            color: C.muted,
-            fontFamily: FONT,
-          }}
-        >
-          We do not recommend any particular firm and we do not receive any payment for these
-          referrals.
-        </p>
-      </div>
+      <div className="tzt-wrap tzt-wrap-narrow">{body}</div>
     </section>
   );
 }
@@ -505,6 +524,77 @@ export function ExampleWordingBlock() {
         This is example wording only. It is not legal advice and it has not been drafted for your
         circumstances. Your solicitor should draft the clause that goes into your Will.
       </p>
+    </div>
+  );
+}
+
+/* ============================================================
+   Solicitor handoff: the express lane
+   ============================================================ */
+
+/**
+ * The three facts a solicitor needs, in one place, reachable from the top of the
+ * page.
+ *
+ * This exists for the highest value visitor on the site and the one the page
+ * previously ignored: somebody who already has a solicitor, possibly with an
+ * appointment this week, who needs the legal name, the registered number and the
+ * wording and nothing else. Before this they had to scroll past eleven screens to
+ * find the example wording block, and a person with a meeting on Thursday does
+ * not do that.
+ *
+ * Volume is tiny. Value per visitor is the highest on the page, because they are
+ * closer to a completed bequest than anybody else who lands here.
+ *
+ * Compliance position is unchanged from ExampleWordingBlock, which it reuses
+ * rather than restates: example wording only, not drafted for anyone's
+ * circumstances, and the solicitor writes the clause.
+ */
+export function SolicitorHandoffStrip({ onOpen }: { onOpen: () => void }) {
+  if (!exampleWordingAvailable) {
+    console.warn(
+      "[SolicitorHandoffStrip] Hidden: example wording is unavailable, so there is nothing to hand over.",
+    );
+    return null;
+  }
+  return (
+    <div className="tzt-handoff-strip">
+      <div className="tzt-wrap">
+        <p>
+          <strong>Already have a solicitor?</strong> Your solicitor needs three things from us.
+        </p>
+        <button type="button" className="tzt-handoff-link" data-cta="handoff-open" onClick={onOpen}>
+          Get the name, number and wording
+          <span aria-hidden> &rarr;</span>
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * The three facts themselves. Rendered inside the handoff dialog and reused by
+ * the exit offer, so there is one source of truth for what a solicitor is told.
+ */
+export function SolicitorHandoffDetails() {
+  if (!exampleWordingAvailable) return null;
+  return (
+    <div className="tzt-handoff-details">
+      <dl>
+        <div>
+          <dt>Our full legal name</dt>
+          <dd>{UK_ENTITY.legalName}</dd>
+        </div>
+        <div>
+          <dt>Registered charity number</dt>
+          <dd>1129501</dd>
+        </div>
+        <div>
+          <dt>Jurisdiction</dt>
+          <dd>Registered in {UK_ENTITY.jurisdiction}</dd>
+        </div>
+      </dl>
+      <ExampleWordingBlock />
     </div>
   );
 }

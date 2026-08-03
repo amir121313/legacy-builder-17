@@ -75,3 +75,102 @@ export const LEGACY_EMAIL = "legacy@zahratrust.com";
 
 /** Where the privacy notice lives. Linked at every point of collection. */
 export const PRIVACY_POLICY_URL = "https://zahratrust.com/privacy-policy/";
+
+/* ============================================================
+   The contact contract
+   ============================================================ */
+
+/**
+ * What we promise to do with someone's details, stated on the form itself.
+ *
+ * The single largest source of abandonment on a legacy form is fear of being
+ * pursued by a fundraiser. Naming the limit removes it, and it costs one line.
+ * This is also the honest description of the journey after ARJ's review: email
+ * follow-up only, telephone strictly on request.
+ *
+ * Keep this in sync with what the MailChimp automation actually does. A promise
+ * the automation breaks is worse than no promise.
+ */
+export const CONTACT_CONTRACT =
+  "The guide arrives in a couple of minutes. We will email once more about a week later. That is all, unless you ask us for more.";
+
+/* ============================================================
+   The named legacy circle (gated by legacyCircleApproved)
+   ============================================================ */
+
+/**
+ * Membership is what makes the For Lebanon page work, and this page has no
+ * equivalent. Both fields below are decisions rather than copy: the name belongs
+ * to ARJ, and every line of `receives` is an operational commitment that somebody
+ * has to own before it is printed on a page.
+ *
+ * Footsteps already runs this pattern for monthly donors, so the promise should
+ * be modelled on what that programme actually delivers rather than invented here.
+ */
+export const LEGACY_CIRCLE: {
+  name: string;
+  description: string;
+  receives: string[];
+} = {
+  name: "AWAITING CIRCLE NAME FROM ARJ",
+  description: "AWAITING CIRCLE DESCRIPTION FROM ARJ",
+  receives: [],
+};
+
+/* ============================================================
+   Video slot (gated by videoApproved)
+   ============================================================ */
+
+/**
+ * What the video slot expects. A hosted MP4 or a privacy-respecting embed, a
+ * poster image, a duration, and a caption naming the speaker.
+ *
+ * Captions are not optional: this page is read by people in their sixties and
+ * seventies, often with sound off, and an uncaptioned video is inaccessible
+ * under WCAG 1.2.2.
+ */
+export const LEGACY_VIDEO: {
+  src: string;
+  poster: string;
+  durationLabel: string;
+  speaker: string;
+  captionsSrc: string;
+} = {
+  src: "AWAITING VIDEO FROM ARJ",
+  poster: "AWAITING VIDEO POSTER FROM ARJ",
+  durationLabel: "AWAITING DURATION FROM ARJ",
+  speaker: "AWAITING SPEAKER NAME FROM ARJ",
+  captionsSrc: "AWAITING CAPTIONS FROM ARJ",
+};
+
+/* ============================================================
+   Guide request count (gated by guideRequestCountApproved)
+   ============================================================ */
+
+/**
+ * Social proof by volume. Needs a real number, a date it was true, and a stated
+ * refresh cadence. An invented or stale figure is a Fundraising Code accuracy
+ * problem.
+ */
+export const GUIDE_REQUEST_COUNT: { count: string; asAt: string } = {
+  count: "AWAITING COUNT FROM LEGACY DASHBOARD",
+  asAt: "AWAITING DATE FROM LEGACY DASHBOARD",
+};
+
+/* ============================================================
+   Where general information is sourced from
+   ============================================================ */
+
+/**
+ * Every general legal or tax statement on this page links to the government
+ * source it is drawn from. This is the pattern ARJ asked for on tax ("reframe as
+ * general information ... and signpost"), applied consistently: the reader can
+ * verify the claim, and the claim is visibly not ours.
+ */
+export const GOV_LINKS = {
+  intestacy: "https://www.gov.uk/inherits-someone-dies-without-will",
+  makingAWill: "https://www.gov.uk/make-will",
+  charityInWill: "https://www.gov.uk/donating-to-charity/leaving-gifts-to-charity-in-your-will",
+  lawSociety: "https://solicitors.lawsociety.org.uk/",
+  sraRegister: "https://www.sra.org.uk/consumers/register/",
+} as const;

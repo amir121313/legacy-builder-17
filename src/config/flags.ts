@@ -75,3 +75,75 @@ export const scholarReviewClaimApproved = false;
  *        needs: the programme figure this is drawn from.
  */
 export const impactClaimsApproved = false;
+
+/**
+ * Covers the printed-guide-by-post option on the request form.
+ *
+ * A postal option raises both conversion and lead value on a legacy page: the
+ * audience skews older, print gets kept and taken to a solicitor where a PDF
+ * does not, a postal address is a materially more valuable capture than an
+ * email, and "did it arrive?" is a legitimate follow-up reason that is not a
+ * sales call.
+ *
+ * It is gated because it is an operational commitment, not a copy change. Before
+ * flipping this to true:
+ *   1. the printed guide must exist (currently with TZT's design team);
+ *   2. someone must own fulfilment and a turnaround time;
+ *   3. postal address fields mean a UK GDPR review of retention for a new field
+ *      category.
+ *
+ * While false, the format chooser does not render at all and the form behaves
+ * exactly as an email-only form. No "coming soon" state.
+ */
+export const postalGuideAvailable = false;
+
+/**
+ * Covers the named legacy circle: its name, and the promise of what a member
+ * receives.
+ *
+ * This is the device that carries the For Lebanon page. Lebanon's engine is not
+ * its imagery, it is membership: give once and you are a Friend of Lebanon, part
+ * of a permanent community, written to every quarter. Belonging outperforms
+ * transaction because it converts a single act into an identity.
+ *
+ * Gated because both halves are business decisions, not copy:
+ *   1. the circle's name is a branding decision for ARJ;
+ *   2. the promise is an operational commitment. Do not promise a quarterly
+ *      update until someone owns sending it. Footsteps already does exactly this
+ *      for monthly donors, so the muscle exists.
+ *
+ * See LEGACY_CIRCLE in src/config/contact.ts.
+ */
+export const legacyCircleApproved = false;
+
+/**
+ * Covers a video on the page.
+ *
+ * The organisation has evidence that video works: the twelve creatives cut from
+ * the Muqib piece-to-camera content were reported as the best performing assets
+ * across nearly every market. Sixty seconds of a scholar or a named team member
+ * would outperform any static tile here.
+ *
+ * Gated because it needs an asset that does not exist yet. See LEGACY_VIDEO in
+ * src/config/contact.ts for what the slot expects.
+ */
+export const videoApproved = false;
+
+/**
+ * Covers a count of guide requests to date, used as social proof.
+ *
+ * Needs a real number from a real source, refreshed on a stated cadence, which
+ * in practice means the legacy dashboard existing. A stale or invented figure is
+ * a Fundraising Code accuracy problem, so this stays false until the number can
+ * be sourced and kept current.
+ */
+export const guideRequestCountApproved = false;
+
+/**
+ * The exit-intent offer.
+ *
+ * Not an urgency device: it offers the example wording, which is genuinely
+ * useful to somebody leaving, and asks for nothing. Set false to remove it
+ * entirely if it ever reads as a hard sell next to the subject matter.
+ */
+export const exitOfferEnabled = true;

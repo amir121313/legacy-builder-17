@@ -14,7 +14,9 @@ import {
   BookOpenText,
   CheckCircle,
   ClipboardCheck,
+  Compass,
   Globe2,
+  GraduationCap,
   HeartHandshake,
   Landmark,
   Lock,
@@ -24,6 +26,8 @@ import {
   ShieldCheck,
   Sprout,
   Truck,
+  Users,
+  XCircle,
 } from "lucide-react";
 import {
   Dialog,
@@ -40,19 +44,49 @@ import {
   ImportantInformationSection,
   IndependentAdviceSection,
   ScholarAttribution,
+  SolicitorHandoffDetails,
+  SolicitorHandoffStrip,
   TEAM_QUOTE,
   teamQuoteAvailable,
 } from "@/components/legacy-compliance";
+import { LegacyIntentionForm } from "@/components/legacy-intention";
 import {
+  exitOfferEnabled,
+  guideRequestCountApproved,
   hadithCitationApproved,
   impactClaimsApproved,
+  isResolved,
   namedContactApproved,
+  postalGuideAvailable,
   scholarReviewClaimApproved,
   testimonialApproved,
+  videoApproved,
   willServiceApproved,
 } from "@/config/flags";
-import { LEGACY_EMAIL, NAMED_CONTACT, PRIVACY_POLICY_URL } from "@/config/contact";
-import { scrollToSection, useReveal, useRevealRuntime, usePageScroll } from "@/lib/tzt-page";
+import {
+  CONTACT_CONTRACT,
+  GOV_LINKS,
+  GUIDE_REQUEST_COUNT,
+  LEGACY_EMAIL,
+  LEGACY_VIDEO,
+  NAMED_CONTACT,
+  PRIVACY_POLICY_URL,
+} from "@/config/contact";
+import {
+  scrollToSection,
+  suppressExitIntent,
+  useExitIntent,
+  useReveal,
+  useRevealRuntime,
+  usePageScroll,
+  useScrollProgress,
+} from "@/lib/tzt-page";
+import {
+  formTracking,
+  installCtaTracking,
+  installScrollDepthTracking,
+  track,
+} from "@/lib/analytics";
 
 import zahraLogo from "@/assets/zahra-trust-logo.png.asset.json";
 import fatimaPortrait from "@/assets/fatima-circle-320.png.asset.json";
@@ -60,7 +94,7 @@ import fatimaPortrait from "@/assets/fatima-circle-320.png.asset.json";
 import tzt11 from "@/assets/tzt-11.png.asset.json";
 import tzt13 from "@/assets/tzt-13.png.asset.json";
 import tzt14 from "@/assets/tzt-14.png.asset.json";
-import tzt15 from "@/assets/tzt-15.png.asset.json";
+import tzt12 from "@/assets/tzt-12.png.asset.json";
 import tzt17 from "@/assets/tzt-17.png.asset.json";
 import tzt18 from "@/assets/tzt-18.png.asset.json";
 import ukCover from "@/assets/legacy-of-zahra-uk-cover.png.asset.json";
@@ -73,7 +107,7 @@ import familyLegacyImg from "@/assets/leaving-a-gift-family-legacy.jpg.asset.jso
 const impactWater = wellWaterImg.url; // Bamyan water aid, two girls collecting clean water
 const impactOrphan = orphanCaredForImg.url; // young boy held in his mother's arms
 const impactWidow = widowTrainingImg.url; // widow at a sewing machine, vocational training
-const impactEmergency = tzt15.url; // TZT field worker with children in Iraq
+const impactTraining = tzt12.url; // TZT Midwifery Training Programme, Afghanistan
 const heroAtmosphere = tzt18.url; // atmospheric portrait with TZT aid
 const giftFamilyLegacy = familyLegacyImg.url; // mother and three daughters
 const communityPortrait = tzt14.url; // TZT community portrait
@@ -249,8 +283,36 @@ const CallbackCtx = createContext<{ open: () => void }>({ open: () => {} });
 function LegacyPage() {
   const [callbackOpen, setCallbackOpen] = useState(false);
   const [callbackSubmitted, setCallbackSubmitted] = useState(false);
+  const [handoffOpen, setHandoffOpen] = useState(false);
+  const [exitOpen, setExitOpen] = useState(false);
 
   useRevealRuntime();
+  useScrollProgress();
+
+  /*
+   * Instrumentation. The page already carried sixteen data-cta attributes and
+   * nothing consumed any of them, while the legacy funnel itself has no working
+   * measurement: Beacon and the MailChimp sync are both outstanding and the
+   * reporting in use is direct-UTM last click, which measures almost nothing on
+   * a product with a twenty year lag.
+   *
+   * This does not fix attribution. It makes the page emit what an analytics
+   * stack will need, so no further page work is required once one is connected.
+   */
+  useEffect(() => {
+    const teardown = [installCtaTracking(), installScrollDepthTracking()];
+    return () => teardown.forEach((fn) => fn());
+  }, []);
+
+  /*
+   * The exit offer gives away the example wording and asks for nothing, so it is
+   * useful rather than extractive. It is suppressed for good once anybody
+   * converts: nobody should be asked again after they have said yes.
+   */
+  useExitIntent(exitOfferEnabled && exampleWordingAvailable, () => {
+    setExitOpen(true);
+    track("exit_offer_shown");
+  });
 
   /* Development only compliance guard. Read only, never alters output. */
   useEffect(() => {
@@ -299,18 +361,49 @@ function LegacyPage() {
         Skip to content
       </a>
 
+      {/* Wayfinding, not urgency. The page is over twelve thousand pixels tall
+          and previously gave no sense of how much was left, which on a high
+          consideration decision is a reason to stop scrolling. */}
+      <div className="tzt-progress" aria-hidden />
+
       <TopNav />
 
+      {/*
+        Section order follows the emotional sequence a legacy page needs, which
+        is not the sequence For Lebanon uses. Lebanon is approach motivated:
+        shock, scale, belonging, simplicity, conviction, proof. Legacy fights
+        avoidance instead. People do not fail to write a Will because they are
+        unconvinced, they fail because writing one means thinking about dying, so
+        the job is to lower the cost of starting rather than raise the value of
+        the outcome:
+
+          recognition, relief, permission, meaning, belonging, proof, ease
+      */}
       <main id="main">
-        <HeroGuideSection />
-        <CharitableThirdSection />
-        <ManifestoBand />
+        {/* Recognition and relief, with the form still in the first screen */}
+        <HeroGuideSection onHandoff={() => setHandoffOpen(true)} />
+        {/* The express lane, for the visitor who already has a solicitor */}
+        <SolicitorHandoffStrip onOpen={() => setHandoffOpen(true)} />
+        {/* Permission: removes both disqualifiers before they form */}
+        <PermissionSection />
+        {/* Relief, stated as the four things a Will settles */}
         <WhyWillSection />
+        {/* The cost of doing nothing, and its remedy, in one eyeful */}
+        <WithWithoutWillSection />
+        {/* Desire, before any mechanics */}
         <ImpactSection />
+        {/* Meaning. Moved down from position three: a manifesto reads as
+            branding before the reader has a reason to care, and as conviction
+            once they do. Lebanon puts its own at position nine. */}
+        <ManifestoBand />
+        {/* Ease, with independent advice folded in as step two */}
         <HowItWorksSection />
         <WriteWillSection />
+        {/* Mechanics, now that the reader wants them */}
         <GiftSection />
-        <IndependentAdviceSection />
+        {/* The missing rung: the highest value action on the page */}
+        <IntentionSection />
+        {/* Proof: will you still exist in thirty years */}
         <TrustSection />
         <VoicesSection />
         <NamedContactSection />
@@ -393,6 +486,74 @@ function LegacyPage() {
               </FormNote>
             </form>
           )}
+        </DialogContent>
+      </Dialog>
+
+      {/*
+        The express lane, for the highest value visitor on the page.
+
+        Somebody who already has a solicitor, possibly with an appointment this
+        week, needs three facts and nothing else. Before this they had to scroll
+        eleven screens to reach the example wording, and a person with a meeting
+        on Thursday does not do that. Volume is tiny; value per visitor is the
+        highest here, because they are closer to a completed bequest than anyone.
+      */}
+      <Dialog open={handoffOpen} onOpenChange={setHandoffOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>What your solicitor needs</DialogTitle>
+            <DialogDescription>
+              Three facts, and wording you can pass on. Nothing here is legal advice.
+            </DialogDescription>
+          </DialogHeader>
+          <div style={{ marginTop: 8, maxHeight: "62vh", overflowY: "auto" }}>
+            <SolicitorHandoffDetails />
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/*
+        The exit offer.
+
+        Not an urgency device. It gives away the wording and asks for nothing, so
+        somebody leaving still gets the useful part, and the guide is offered as a
+        secondary rather than a toll. Shown once per session, never after anyone
+        has converted, never on touch devices and never under reduced motion. See
+        useExitIntent for why each of those limits exists.
+      */}
+      <Dialog
+        open={exitOpen}
+        onOpenChange={(open) => {
+          setExitOpen(open);
+          if (!open) suppressExitIntent();
+        }}
+      >
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Before you go, take the wording</DialogTitle>
+            <DialogDescription>
+              If you only ever use one thing from this page, use this. It is what your solicitor
+              needs, and it costs you nothing.
+            </DialogDescription>
+          </DialogHeader>
+          <div style={{ marginTop: 8, maxHeight: "58vh", overflowY: "auto" }}>
+            <SolicitorHandoffDetails />
+          </div>
+          <div className="tzt-cta-row tzt-cta-row-start" style={{ marginTop: 18 }}>
+            <button
+              type="button"
+              className="tzt-btn tzt-btn-ghost"
+              data-cta="exit-offer-guide"
+              onClick={() => {
+                track("exit_offer_used");
+                setExitOpen(false);
+                suppressExitIntent();
+                scrollToSection("guide");
+              }}
+            >
+              Send me the full guide as well
+            </button>
+          </div>
         </DialogContent>
       </Dialog>
     </CallbackCtx.Provider>
@@ -640,12 +801,17 @@ function PrivacyLink() {
    Lebanon's ken burns zoom, autoplaying video, rotating urgent banner
    and pulsing CTA. This is a legacy page.
    ============================================================ */
-function HeroGuideSection() {
+type GuideFormat = "email" | "post";
+
+function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [agreed, setAgreed] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
+  const [format, setFormat] = useState<GuideFormat>("email");
+
+  const wantsPost = postalGuideAvailable && format === "post";
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
@@ -653,7 +819,6 @@ function HeroGuideSection() {
     const fd = new FormData(e.currentTarget as HTMLFormElement);
     const email = String(fd.get("email") ?? "").trim();
     const firstName = String(fd.get("firstName") ?? "").trim();
-    const phone = String(fd.get("phone") ?? "").trim();
     if (!email) return;
     setSubmitting(true);
     setError(null);
@@ -664,8 +829,14 @@ function HeroGuideSection() {
         data: {
           email,
           firstName,
-          phone,
-          action: "guide_download",
+          // Phone is no longer collected here. It was friction and a trust cost
+          // at the moment of decision for no benefit, because we cannot ring
+          // anybody without consent anyway. It is asked for on the intention and
+          // enquiry forms, where a call is the point.
+          phone: "",
+          // A postal request is a different, more valuable lead and must be
+          // segmentable from an email request from the first touch.
+          action: wantsPost ? "guide_request_post" : "guide_download",
           sourceTag: getBeaconSource(),
         },
       });
@@ -674,6 +845,8 @@ function HeroGuideSection() {
         setSubmitting(false);
         return;
       }
+      track("guide_request", { format: wantsPost ? "post" : "email" });
+      suppressExitIntent();
       setSubmitted(true);
     } catch {
       setError(`Something went wrong. Please try again or email ${LEGACY_EMAIL}.`);
@@ -717,14 +890,26 @@ function HeroGuideSection() {
         {/* Left: the reason to want the guide */}
         <div className="tzt-hero-copy">
           <p className="tzt-eyebrow">Legacy of Zahra (sa)</p>
+          {/*
+            Recognition, then relief.
+
+            The build before this named the mechanism ("Request the Shia Islamic
+            Will Guide"); its replacement sold two different actions at once.
+            This names the reader's actual state instead. Recognition beats
+            persuasion here because it does not ask anyone to change their mind,
+            only to act on what they already believe: this audience knows a
+            wasiyyah is an obligation and knows they have not written one.
+
+            "Islamic Will" is kept for message match with the paid ads and for
+            organic relevance.
+          */}
           <h1 className="tzt-h1">
-            Write your Islamic Will. Leave something that{" "}
-            <span className="tzt-amber-word">outlives you</span>.
+            The Islamic Will you have been <span className="tzt-amber-word">meaning to write</span>.
           </h1>
           <p className="tzt-hero-lead">
-            Most Will guides are not written for us. This one is. It covers Shia inheritance rules,
-            the charitable third, and what to take to your own solicitor, so you can finally write
-            the Will you have been meaning to write.
+            Everything settled the way your faith requires. Your family provided for, guardians
+            named for your children, your khums and religious dues cleared. And, if you choose,
+            something that keeps giving long after you.
           </p>
 
           <ul className="tzt-hero-list">
@@ -740,10 +925,27 @@ function HeroGuideSection() {
             <span>
               <Landmark size={15} strokeWidth={2.2} aria-hidden /> Registered charity 1129501
             </span>
+            {/*
+              A qualifier narrows the audience on purpose. It costs a little
+              volume and improves everything downstream, because somebody with an
+              estate in another jurisdiction cannot be helped by this guide and
+              should not become a lead.
+            */}
             <span>
-              <BookOpenText size={15} strokeWidth={2.2} aria-hidden /> Written for the Shia
-              community
+              <Compass size={15} strokeWidth={2.2} aria-hidden /> Written for Muslims in England and
+              Wales
             </span>
+            {guideRequestCountApproved && isResolved(GUIDE_REQUEST_COUNT.count) ? (
+              <span>
+                <Users size={15} strokeWidth={2.2} aria-hidden /> Requested by{" "}
+                {GUIDE_REQUEST_COUNT.count} people
+              </span>
+            ) : (
+              <span>
+                <BookOpenText size={15} strokeWidth={2.2} aria-hidden /> Written for the Shia
+                community
+              </span>
+            )}
             <span>
               <Lock size={15} strokeWidth={2.2} aria-hidden /> Your details are never shared
             </span>
@@ -771,10 +973,17 @@ function HeroGuideSection() {
                 Your guide is on its way
               </h2>
               <div className="tzt-success-body">
-                <p>
-                  Check your inbox over the next few minutes. If it has not arrived, please look in
-                  your spam or junk folder.
-                </p>
+                {wantsPost ? (
+                  <p>
+                    Your printed copy will be posted to you. We have emailed you the digital version
+                    as well, so you have something to read in the meantime.
+                  </p>
+                ) : (
+                  <p>
+                    Check your inbox over the next few minutes. If it has not arrived, please look
+                    in your spam or junk folder.
+                  </p>
+                )}
                 <p>
                   Adding <strong>{LEGACY_EMAIL}</strong> to your contacts will keep anything else we
                   send from going missing.
@@ -784,6 +993,29 @@ function HeroGuideSection() {
                   a gift, and reading the guide commits you to nothing.
                 </p>
               </div>
+
+              {/*
+                The most valuable moment on the page. Somebody who has just asked
+                for the guide is warmer than they will ever be again, and until now
+                the only thing offered next was a closed door. This routes them to
+                the intention step, which is the action worth orders of magnitude
+                more than the request they just made.
+              */}
+              <div className="tzt-next-step">
+                <p>
+                  <strong>Already know you want to do this?</strong> Tell us, and we will keep you
+                  updated on the work your gift would support. It is not binding.
+                </p>
+                <button
+                  type="button"
+                  className="tzt-btn tzt-btn-ghost"
+                  data-cta="success-record-intention"
+                  onClick={() => scrollToSection("intention")}
+                >
+                  Record my intention
+                </button>
+              </div>
+
               <ImportantInformation style={{ marginTop: 20, textAlign: "left" }} />
             </div>
           ) : (
@@ -808,7 +1040,50 @@ function HeroGuideSection() {
                 </div>
               </div>
 
-              <form onSubmit={onSubmit} className="tzt-hero-form">
+              <form onSubmit={onSubmit} className="tzt-hero-form" {...formTracking("guide")}>
+                {/*
+                  Format choice, gated by postalGuideAvailable.
+
+                  A printed copy raises conversion and lead value at once on this
+                  audience: it skews older, print gets kept and taken to the
+                  solicitor where a PDF does not, and a postal address is a
+                  materially more valuable capture than an email because legacy
+                  direct mail is the highest returning channel in the discipline.
+                  While the flag is false no chooser renders at all, so the form
+                  is exactly an email-only form with no "coming soon" state.
+                */}
+                {postalGuideAvailable ? (
+                  <fieldset className="tzt-format-set">
+                    <legend>How would you like it?</legend>
+                    <label data-selected={format === "email" || undefined}>
+                      <input
+                        type="radio"
+                        name="guideFormat"
+                        value="email"
+                        checked={format === "email"}
+                        onChange={() => setFormat("email")}
+                      />
+                      <span>
+                        <strong>Email it to me now</strong>
+                        <em>Arrives in a couple of minutes</em>
+                      </span>
+                    </label>
+                    <label data-selected={format === "post" || undefined}>
+                      <input
+                        type="radio"
+                        name="guideFormat"
+                        value="post"
+                        checked={format === "post"}
+                        onChange={() => setFormat("post")}
+                      />
+                      <span>
+                        <strong>Post me a printed copy</strong>
+                        <em>A booklet you can keep and take with you</em>
+                      </span>
+                    </label>
+                  </fieldset>
+                ) : null}
+
                 <Input label="First name" name="firstName" autoComplete="given-name" required />
                 <Input
                   label="Email address"
@@ -817,7 +1092,37 @@ function HeroGuideSection() {
                   autoComplete="email"
                   required
                 />
-                <Input label="Phone number (optional)" name="phone" type="tel" autoComplete="tel" />
+
+                {/*
+                  Postal fields appear only when a printed copy is asked for, so
+                  the default path stays two fields. Address is the one place where
+                  more fields are worth their friction, because the person asking
+                  has already chosen the higher commitment option.
+                */}
+                {wantsPost ? (
+                  <div className="tzt-address-group">
+                    <Input
+                      label="Address line 1"
+                      name="address1"
+                      autoComplete="address-line1"
+                      required
+                    />
+                    <Input
+                      label="Address line 2 (optional)"
+                      name="address2"
+                      autoComplete="address-line2"
+                    />
+                    <div className="tzt-field-pair">
+                      <Input
+                        label="Town or city"
+                        name="city"
+                        autoComplete="address-level2"
+                        required
+                      />
+                      <Input label="Postcode" name="postcode" autoComplete="postal-code" required />
+                    </div>
+                  </div>
+                ) : null}
 
                 <ConsentCheckbox name="termsConsent" checked={agreed} onChange={setAgreed} required>
                   I agree to The Zahra Trust&rsquo;s{" "}
@@ -836,6 +1141,16 @@ function HeroGuideSection() {
                   Please contact me about leaving a gift in my Will.
                 </ConsentCheckbox>
 
+                {/*
+                  The contact contract. The largest single source of abandonment on
+                  a legacy form is the fear of being pursued by a fundraiser, and
+                  naming the limit removes it for the price of one line.
+                */}
+                <p className="tzt-contract">
+                  <ShieldCheck size={15} strokeWidth={2.2} aria-hidden />
+                  <span>{CONTACT_CONTRACT}</span>
+                </p>
+
                 <FormNote>
                   This form is not a request for legal or financial advice. See our <PrivacyLink />{" "}
                   for how we handle your details.
@@ -847,7 +1162,11 @@ function HeroGuideSection() {
                   data-cta="hero-primary"
                   disabled={!agreed || submitting}
                 >
-                  {submitting ? "Sending…" : "Request the Islamic Will guide"}
+                  {submitting
+                    ? "Sending…"
+                    : wantsPost
+                      ? "Post me the Islamic Will guide"
+                      : "Request the Islamic Will guide"}
                   {!submitting ? (
                     <svg
                       width="18"
@@ -940,7 +1259,7 @@ function HeroGuideSection() {
    self-disqualifying answer, and put it below the fold. Asserted early
    instead.
    ============================================================ */
-function CharitableThirdSection() {
+function PermissionSection() {
   return (
     <section className="tzt-sec tzt-mint">
       <div className="tzt-wrap">
@@ -986,9 +1305,156 @@ function CharitableThirdSection() {
           </Reveal>
         </ul>
 
+        {/*
+          The family objection, promoted out of the FAQ.
+
+          "Will this take something from my children?" is THE objection in Islamic
+          legacy giving, and it was sitting inside a closed accordion drawer at
+          position thirteen. It belongs here, beside the wealth objection, because
+          both are doing the same job: clearing a disqualifier before the reader
+          has finished forming it. Answer them together and the reader arrives at
+          the ask with nothing left to refuse on.
+        */}
+        <Reveal>
+          <div className="tzt-family-panel">
+            <div className="tzt-family-icon" aria-hidden>
+              <HeartHandshake size={30} strokeWidth={1.8} />
+            </div>
+            <div>
+              <h3 className="tzt-h3" style={{ fontSize: "1.22rem" }}>
+                It does not come out of your children&rsquo;s share
+              </h3>
+              <p>
+                The fixed shares set out in the Qur&rsquo;an belong to your family and are settled
+                first. A charitable gift is drawn from the separate third that Islamic law leaves in
+                your hands. You are not choosing between your family and your faith.
+              </p>
+              <p>
+                How it works out in your own case depends on your circumstances, and your solicitor
+                can advise on that. What is certain is that the two portions are distinct.
+              </p>
+            </div>
+          </div>
+        </Reveal>
+
         <p className="tzt-fineprint">
           This is general information about Islamic inheritance. It is not advice on your own
           estate. Your solicitor can advise on how these rules apply to your circumstances.
+        </p>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   THE COST OF DOING NOTHING
+
+   New. The page never once said what happens if the reader closes the
+   tab, and For Lebanon's need cards do exactly that job with
+   beneficiary scale. The legacy equivalent is not beneficiary
+   suffering, it is the reader's own family under intestacy.
+
+   One structural rule governs this section, and it is why the two
+   columns are side by side rather than stacked into separate blocks.
+
+   Reminding somebody of mortality reliably strengthens legacy oriented
+   behaviour, but only when a route to continuity is offered in the same
+   moment. Raise mortality on its own and it triggers avoidance instead:
+   the reader closes the tab and feels slightly worse about us. Loss and
+   remedy therefore have to arrive in one eyeful, every time, and a
+   layout that can be read one column at a time would break that. On
+   narrow screens the "with a Will" column is ordered FIRST for the same
+   reason.
+
+   Compliance position matches the tax panel exactly, which is the
+   pattern ARJ asked for: general information, stated in the third
+   person, attributed to the government source, with a signpost to the
+   reader's own solicitor.
+   ============================================================ */
+function WithWithoutWillSection() {
+  const without = [
+    "The law decides who inherits and in what shares, not you",
+    "Those rules do not follow Islamic inheritance",
+    "If no guardian is named, a court decides who raises children under 18",
+    "Khums, kaffarah and outstanding obligations are left for others to work out",
+  ];
+  const withWill = [
+    "Your family's shares recorded as your faith requires",
+    "Guardians you have chosen, named",
+    "Executors you trust, appointed",
+    "Your religious dues written down and settled first",
+  ];
+
+  return (
+    <section id="with-without" className="tzt-sec-lg" style={{ background: T.white }}>
+      <div className="tzt-wrap">
+        <SectionHead
+          eyebrow="Why it cannot wait indefinitely"
+          heading={
+            <>
+              Someone decides all of this. It is either you, or the{" "}
+              <span className="tzt-teal-word">law</span>.
+            </>
+          }
+          intro="Roughly the same decisions get made either way. The only question is whether you make them."
+          headingWidth="30ch"
+        />
+
+        <div className="tzt-compare" style={{ marginTop: 38 }}>
+          {/* Ordered first on narrow screens. See the note above. */}
+          <Reveal className="tzt-compare-with">
+            <div className="tzt-compare-card is-with">
+              <p className="tzt-compare-head">
+                <CheckCircle size={20} strokeWidth={2.4} aria-hidden />
+                With a Will
+              </p>
+              <ul>
+                {withWill.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <button
+                type="button"
+                className="tzt-btn tzt-btn-berry"
+                data-cta="compare-download-kit"
+                onClick={() => scrollToSection("guide")}
+              >
+                Start with the guide
+              </button>
+            </div>
+          </Reveal>
+
+          <Reveal className="tzt-compare-without">
+            <div className="tzt-compare-card is-without">
+              <p className="tzt-compare-head">
+                <XCircle size={20} strokeWidth={2.4} aria-hidden />
+                Without a Will
+              </p>
+              <ul>
+                {without.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <p className="tzt-compare-source">
+                The rules that apply when somebody dies without a Will are set out by the government
+                at{" "}
+                <a
+                  href={GOV_LINKS.intestacy}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tzt-inline-link"
+                >
+                  Who inherits if someone dies without a Will on GOV.UK
+                </a>
+                .
+              </p>
+            </div>
+          </Reveal>
+        </div>
+
+        <p className="tzt-fineprint">
+          This is general information about the law in England and Wales, not advice about your own
+          estate. Please speak to a qualified solicitor about your circumstances.
         </p>
       </div>
     </section>
@@ -1074,10 +1540,23 @@ function WhyWillSection() {
   return (
     <section id="why-will" className="tzt-sec-lg" style={{ background: T.white }}>
       <div className="tzt-wrap">
+        {/*
+          Relief is the spine of this page, and this is where it is stated.
+
+          The pillar copy below was already the strongest writing in the project
+          and it found the right emotional register by accident: "your account is
+          cleared", "nothing left uncertain". That is relief, and relief is the
+          correct lever, because the barrier to writing a Will is not scepticism,
+          it is avoidance. Nobody needs convincing that a Will is a good idea.
+
+          So the intro no longer promises information. It promises the feeling on
+          the other side of the task, which is what the reader is actually buying.
+          The H2 is unchanged because it matches what people search for.
+        */}
         <SectionHead
           eyebrow="What a Will settles"
           heading="Why Make an Islamic Will?"
-          intro="Four things a Will puts beyond doubt, in the order they matter."
+          intro="It is one afternoon's work, and then it is done. Four things stop being uncertain, for good."
         />
         <ul className="tzt-grid tzt-grid-4 tzt-plain-list" style={{ marginTop: 40 }}>
           {pillars.map((p, i) => (
@@ -1134,11 +1613,20 @@ function ImpactSection() {
       img: impactWidow,
       alt: "A widow at a sewing machine during Zahra Trust vocational training",
     },
+    /*
+     * Replaces "Relief That Arrives in Hours", which was wrong for this product.
+     *
+     * A gift received in twenty five years does not buy speed. That was emergency
+     * appeal copy borrowed onto a perpetuity proposition, and a careful reader
+     * notices the mismatch. Legacy impact means permanence, so the fourth tile is
+     * now training, which is the most genuinely self perpetuating thing in the
+     * programme: people who are taught go on to teach.
+     */
     {
-      t: "Relief That Arrives in Hours",
-      b: "Your legacy gift makes speed possible, so aid reaches families within hours of a crisis, not weeks.",
-      img: impactEmergency,
-      alt: "A Zahra Trust field worker with children receiving emergency relief",
+      t: "A Skill That Outlives the Teacher",
+      b: "Training a midwife does not end with her. She delivers safely for decades and teaches the women who come after her, long after your lifetime.",
+      img: impactTraining,
+      alt: "A trainee on The Zahra Trust midwifery training programme in Afghanistan",
     },
   ];
 
@@ -1155,6 +1643,49 @@ function ImpactSection() {
           intro="A legacy gift is not received for many years, so it goes to the things that keep working: water, care, training, and the ability to move fast."
           headingWidth="30ch"
         />
+
+        {/*
+          Video slot, gated by videoApproved.
+
+          The organisation has evidence this format works: the creatives cut from
+          the Muqib piece-to-camera content were reported as the best performing
+          assets across nearly every market. Sixty seconds of a scholar or a named
+          team member would outperform any static tile below, and not using the one
+          format there is evidence for, on the highest value page, is the clearest
+          gap left here.
+
+          Not autoplayed, and captions are required rather than optional: this page
+          is read by people in their sixties and seventies, often with sound off,
+          and an uncaptioned video fails WCAG 1.2.2.
+        */}
+        {videoApproved && isResolved(LEGACY_VIDEO.src, LEGACY_VIDEO.poster) ? (
+          <Reveal>
+            <figure className="tzt-video">
+              <video
+                controls
+                preload="metadata"
+                poster={LEGACY_VIDEO.poster}
+                playsInline
+                data-cta="impact-video"
+              >
+                <source src={LEGACY_VIDEO.src} type="video/mp4" />
+                {isResolved(LEGACY_VIDEO.captionsSrc) ? (
+                  <track
+                    kind="captions"
+                    srcLang="en"
+                    label="English"
+                    src={LEGACY_VIDEO.captionsSrc}
+                    default
+                  />
+                ) : null}
+              </video>
+              <figcaption>
+                {LEGACY_VIDEO.speaker}
+                {isResolved(LEGACY_VIDEO.durationLabel) ? ` · ${LEGACY_VIDEO.durationLabel}` : ""}
+              </figcaption>
+            </figure>
+          </Reveal>
+        ) : null}
 
         <ul className="tzt-grid tzt-grid-2 tzt-plain-list" style={{ marginTop: 40 }}>
           {tiles.map((t) => (
@@ -1269,7 +1800,26 @@ function HowItWorksSection() {
             A Will is not fixed. You can change it at any time, and including a gift now does not
             lock you in.
           </p>
-          <div className="tzt-cta-row" style={{ marginTop: 26 }}>
+        </Reveal>
+
+        {/*
+          Independent advice, folded in as the detail behind step two.
+
+          It was a section of its own, which meant a whole screen of what is
+          substantively a disclaimer sitting between the reader and the ask. Every
+          disclosure it made is intact; it is the same component, rendered
+          embedded. Read here it is not a warning, it is the explanation of why
+          step two says your solicitor holds the pen, which is the most
+          reassuring fact on the page.
+        */}
+        <Reveal>
+          <div className="tzt-advice-wrap">
+            <IndependentAdviceSection embedded />
+          </div>
+        </Reveal>
+
+        <Reveal>
+          <div className="tzt-cta-row" style={{ marginTop: 30 }}>
             <button
               type="button"
               className="tzt-btn tzt-btn-berry"
@@ -1470,36 +2020,31 @@ function GiftSection() {
               <ExampleWordingBlock />
               <ScholarAttribution />
 
-              <div className="tzt-info-panel">
-                <h3 className="tzt-h3" style={{ color: T.tealDeep }}>
-                  How charitable gifts are treated for tax
-                </h3>
-                <p>
-                  In England and Wales, gifts left in a Will to a registered charity are exempt from
-                  inheritance tax. Where 10 per cent or more of the net estate liable for
-                  inheritance tax is left to charity, a reduced inheritance tax rate of 36 per cent
-                  applies to the remainder of that taxable amount, in place of the standard 40 per
-                  cent rate. These rules are set by HM Revenue and Customs and apply in England and
-                  Wales.
-                </p>
-                <p>
-                  Further information is published by HM Revenue and Customs at{" "}
-                  <a
-                    href="https://www.gov.uk/donating-to-charity/leaving-gifts-to-charity-in-your-will"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="tzt-inline-link"
+              {/*
+                The tax panel used to sit here and has moved to the FAQ, verbatim.
+
+                It was the least emotionally useful and most legally exposed
+                content on the page, sitting in the middle of the persuasion flow,
+                and it stopped momentum dead for the large majority of readers
+                whose estates will never touch the 36 per cent rate. It is not
+                deleted, because for the minority it matters to it matters a lot.
+                It is now one accordion row away, where somebody with that size of
+                estate will go looking for it.
+              */}
+              <p className="tzt-tax-pointer">
+                <span>
+                  Charitable gifts are treated differently for inheritance tax.{" "}
+                  <button
+                    type="button"
+                    className="tzt-inline-button"
+                    data-cta="gift-tax-faq"
+                    onClick={() => scrollToSection("faq")}
                   >
-                    Leaving Gifts to Charity in Your Will on GOV.UK
-                  </a>
-                  .
-                </p>
-                <p style={{ fontSize: 14, color: T.slate }}>
-                  This is general information and is not tax or legal advice. Tax treatment depends
-                  on individual circumstances and can change. Please speak to a qualified solicitor
-                  or tax adviser about your own position.
-                </p>
-              </div>
+                    The tax position is set out in the questions below
+                  </button>
+                  , with a link to the HM Revenue and Customs guidance.
+                </span>
+              </p>
 
               <p style={{ fontSize: 15 }}>
                 The Zahra Trust considers gifts of certain assets, such as shares or property, case
@@ -1545,6 +2090,68 @@ function GiftSection() {
 }
 
 /* ============================================================
+   THE INTENTION STEP
+
+   The missing rung, and the single largest conversion defect on the
+   page before this.
+
+   The funnel is: paid click, guide request, guide read, solicitor
+   conversation, Will written naming TZT, and twenty years later a gift
+   received. The page had a mechanism for the first step and nothing
+   between "give me your email for a PDF" and "email a stranger".
+
+   A guide request is a soft lead. Most PDFs are never opened, and a
+   download creates no obligation and leaves no trace. A recorded
+   intention is worth orders of magnitude more, because pledge to
+   realisation rates are high and a residuary share of an estate dwarfs
+   any cash gift this organisation will take this year.
+
+   This will barely move the headline conversion rate. It should move
+   revenue more than everything else on the page combined, which is why
+   its analytics event is separate from guide_request and must stay
+   separate: the moment they share a KPI the intention data becomes
+   unreadable.
+   ============================================================ */
+function IntentionSection() {
+  return (
+    <section id="intention" className="tzt-sec-lg tzt-deep">
+      <div className="tzt-wrap">
+        <div className="tzt-intention-grid">
+          <Reveal>
+            <Eyebrow>Tell us</Eyebrow>
+            <h2 className="tzt-h2" style={{ color: T.onDark }}>
+              Have you decided, or are you close?
+            </h2>
+            <div className="tzt-prose-light">
+              <p>
+                Most people who intend to leave a gift never tell the charity. There is no
+                requirement to, and nothing changes if you do not.
+              </p>
+              <p>
+                But if you tell us, two things become possible. We can thank you properly while you
+                are here to be thanked, which matters more to us than it may sound. And we can keep
+                you told about the work your gift would one day support, so it is not an abstraction
+                sitting in a document.
+              </p>
+              <p style={{ fontWeight: 700, color: T.onDark }}>
+                It is not binding, it is not a contract, and it does not change your Will. Only you
+                and your solicitor can do that.
+              </p>
+            </div>
+          </Reveal>
+
+          <Reveal>
+            <div className="tzt-intention-card">
+              <LegacyIntentionForm formId="intention-section" />
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
    9. TRUST
 
    New. A legacy gift may not be received for twenty or thirty years,
@@ -1579,16 +2186,34 @@ function TrustSection() {
           b: "Regulated by the Charity Commission for England and Wales, and bound by the Code of Fundraising Practice.",
           link: undefined,
         },
+    /*
+     * Governance rather than warmth.
+     *
+     * The previous four items were things any registered charity could print. A
+     * legacy donor's actual worry is narrower and colder than "are you nice":
+     * will you still exist, and is this handled properly by someone other than
+     * the person who asked me. Trustees and filed accounts answer that, and both
+     * are checkable on the register entry linked above, so nothing here is a
+     * claim we would have to defend rather than evidence.
+     */
     {
-      icon: <Truck size={26} strokeWidth={1.8} aria-hidden />,
-      t: "Our own teams",
-      b: "Aid delivered by Zahra Trust staff and trusted local partners, not passed along a chain.",
-      link: undefined,
+      icon: <Users size={26} strokeWidth={1.8} aria-hidden />,
+      t: "Governed by trustees",
+      b: "A board of trustees, named on the public register, with accounts filed every year. Not one person's decision.",
+      link: { label: "See our trustees and accounts", href: CHARITY_COMMISSION_URL },
     },
+    /*
+     * The unasked question, answered.
+     *
+     * "What if the thing I care about does not exist in thirty years" is the
+     * objection nobody voices and everybody has, and it is specific to legacy
+     * giving: no other gift has to survive that long. Naming it and answering it
+     * is worth more than another delivery claim.
+     */
     {
-      icon: <Mail size={26} strokeWidth={1.8} aria-hidden />,
-      t: "You hear back",
-      b: "Supporters receive updates on the programmes their giving supports, in plain terms.",
+      icon: <Compass size={26} strokeWidth={1.8} aria-hidden />,
+      t: "It cannot be stranded",
+      b: "A gift for our general charitable purposes goes to the greatest need when it arrives, so it cannot be lost if one programme has ended.",
       link: undefined,
     },
   ];
@@ -1687,6 +2312,7 @@ function VoicesSection() {
    ============================================================ */
 function NamedContactSection() {
   const [previewOverride, setPreviewOverride] = useState(false);
+  const callback = useContext(CallbackCtx);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -1745,17 +2371,42 @@ function NamedContactSection() {
               own solicitor or adviser.
             </p>
 
+            {/*
+              A form, not a mailto.
+
+              This was a bare mailto: link, which is a dead end. Nothing is
+              tracked, no expectation is set, the reader has to compose the email
+              themselves from a blank window, and on mobile a mailto frequently
+              opens nothing at all. A form removes all four problems and gives the
+              reader prompts instead of a blank page.
+
+              The mailto survives underneath as a secondary route, because some
+              people genuinely prefer their own mail client, and taking that away
+              to force a form would be optimising the metric rather than the
+              person.
+            */}
             <div className="tzt-cta-row tzt-cta-row-start" style={{ marginTop: 24 }}>
-              <a
-                href={`mailto:${contact.email}`}
+              <button
+                type="button"
                 className="tzt-btn tzt-btn-white"
-                data-cta="contact-email"
+                data-cta="contact-open-form"
+                onClick={callback.open}
               >
                 <MessageCircle size={18} strokeWidth={2.2} aria-hidden />
-                Email the team
-              </a>
+                Send {firstName} a message
+              </button>
             </div>
-            <p style={{ margin: "14px 0 0", fontSize: 15, color: T.onDarkSoft }}>{contact.email}</p>
+            <p style={{ margin: "14px 0 0", fontSize: 15, color: T.onDarkSoft }}>
+              Or email{" "}
+              <a
+                href={`mailto:${contact.email}`}
+                data-cta="contact-email"
+                className="tzt-light-link"
+              >
+                {contact.email}
+              </a>{" "}
+              directly. We reply by email, and we will not telephone you unless you ask us to.
+            </p>
           </div>
         </div>
       </div>
@@ -1780,7 +2431,7 @@ function NamedContactSection() {
        "Not meaningfully", which is a conclusion about the reader's own
        estate. It now describes the mechanism and stops there.
    ============================================================ */
-type Faq = { q: string; a: string };
+type Faq = { q: string; a: string; href?: { label: string; url: string } };
 type FaqGroup = { label: string; items: Faq[] };
 
 function faqGroups(): FaqGroup[] {
@@ -1861,8 +2512,12 @@ function faqGroups(): FaqGroup[] {
           a: "A Will is not fixed. It can be updated at any time, either by writing a new one or by adding a formal amendment called a codicil. Wills are commonly reviewed after major life events such as a marriage, a birth, a house move or a change in financial circumstances. Your solicitor can advise on when a review is appropriate for you.",
         },
         {
-          q: "How are charitable gifts treated for tax?",
-          a: "The section “How charitable gifts are treated for tax” further up this page sets out the general position in England and Wales and links to the HM Revenue and Customs guidance on GOV.UK. This is general information and is not tax or legal advice. Tax treatment depends on individual circumstances and can change. Please speak to a qualified solicitor or tax adviser about your own position.",
+          // Relocated from the middle of the Gift section. Same words, better
+          // place: momentum is preserved for the majority, and the minority who
+          // need this find it exactly where they would look.
+          q: "How are charitable gifts treated for inheritance tax?",
+          a: "In England and Wales, gifts left in a Will to a registered charity are exempt from inheritance tax. Where 10 per cent or more of the net estate liable for inheritance tax is left to charity, a reduced inheritance tax rate of 36 per cent applies to the remainder of that taxable amount, in place of the standard 40 per cent rate. These rules are set by HM Revenue and Customs and apply in England and Wales. Further information is published by HM Revenue and Customs under “Leaving gifts to charity in your will” on GOV.UK. This is general information and is not tax or legal advice. Tax treatment depends on individual circumstances and can change. Please speak to a qualified solicitor or tax adviser about your own position.",
+          href: { label: "Read the HMRC guidance on GOV.UK", url: GOV_LINKS.charityInWill },
         },
         ...(willServiceApproved
           ? [
@@ -1889,6 +2544,16 @@ function faqGroups(): FaqGroup[] {
           q: "Who decides how my gift is spent?",
           a: "A gift left for our general charitable purposes is directed to where the need is greatest at the time it is received, which is usually many years after the Will is written. If you have a particular programme in mind, tell us and we will explain what is possible. Your solicitor drafts whatever wording you decide on.",
         },
+        {
+          // The objection nobody voices and everybody has. No other kind of gift
+          // has to survive thirty years, so no other page has to answer this.
+          q: "What if the programme I care about no longer exists?",
+          a: "It is a fair question, and it is why most people leave their gift for our general charitable purposes rather than tying it to one project. A general gift goes to the greatest need at the time it arrives, so it cannot be stranded if a particular programme has ended. If there is something specific you have in mind, tell us and we will explain honestly what can and cannot be promised that far ahead.",
+        },
+        {
+          q: "Is telling you my intention legally binding?",
+          a: "No. Recording an intention with us changes nothing about your Will and commits you to nothing. It is not a contract and it is not enforceable. You can change your mind at any time without telling us, and you can ask us to delete the record at any time. Your Will is only ever changed by you and your solicitor.",
+        },
       ],
     },
   ];
@@ -1906,7 +2571,13 @@ function FaqItem({ item, defaultOpen }: { item: Faq; defaultOpen: boolean }) {
         id={buttonId}
         aria-expanded={open}
         aria-controls={panelId}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => {
+          // Which question somebody opens is the cheapest voice-of-customer
+          // signal on the site, and it tells you which objection to promote out
+          // of the accordion next.
+          if (!open) track("faq_open", { question: item.q });
+          setOpen((v) => !v);
+        }}
       >
         <span>{item.q}</span>
         <span aria-hidden className="tzt-faq-mark">
@@ -1927,7 +2598,23 @@ function FaqItem({ item, defaultOpen }: { item: Faq; defaultOpen: boolean }) {
       */}
       <div id={panelId} role="region" aria-labelledby={buttonId} className="tzt-faq-panel">
         <div className="tzt-faq-clip">
-          <div className="tzt-faq-body">{item.a}</div>
+          <div className="tzt-faq-body">
+            {item.a}
+            {item.href ? (
+              <>
+                {" "}
+                <a
+                  href={item.href.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="tzt-inline-link"
+                >
+                  {item.href.label}
+                </a>
+                .
+              </>
+            ) : null}
+          </div>
         </div>
       </div>
     </li>

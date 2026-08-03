@@ -8,6 +8,7 @@
 @import "./styles/tzt-tokens.css";
 @import "./styles/tzt-patterns.css";
 @import "./styles/legacy-page.css";
+@import "./styles/legacy-conversion.css";
 
 @import "./legacy-questionnaire/styles/questionnaire.css";
 

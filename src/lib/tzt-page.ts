@@ -244,3 +244,109 @@ export function useReveal<T extends HTMLElement = HTMLDivElement>() {
   }, []);
   return ref;
 }
+
+/* ============================================================
+   Scroll progress
+   ============================================================ */
+
+/**
+ * Drives a thin progress bar across the top of the page.
+ *
+ * This is wayfinding, not urgency. The page is over twelve thousand pixels tall
+ * and gives the reader no sense of how much is left, which on a high
+ * consideration decision is a reason to stop scrolling. For Lebanon has the same
+ * device.
+ *
+ * Written straight to a CSS custom property rather than through React state: a
+ * value that changes on every frame of scroll must not re-render a tree this
+ * size.
+ */
+export function useScrollProgress(): void {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const root = document.documentElement;
+    let frame: number | null = null;
+
+    const measure = () => {
+      frame = null;
+      const max = root.scrollHeight - window.innerHeight;
+      const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+      root.style.setProperty("--tzt-progress", String(ratio));
+    };
+    const onScroll = () => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(measure);
+    };
+
+    measure();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      root.style.removeProperty("--tzt-progress");
+    };
+  }, []);
+}
+
+/* ============================================================
+   Exit intent
+   ============================================================ */
+
+const EXIT_SHOWN_KEY = "tzt:exit-offer-shown";
+
+/**
+ * Fires once per session when the pointer leaves through the top of the
+ * viewport, which is the closest available signal to someone reaching for the
+ * address bar or a tab.
+ *
+ * Constraints, all deliberate:
+ *
+ *   - Pointer devices only. There is no reliable mobile equivalent, and the
+ *     approximations (fast upward scroll) interrupt people who are simply
+ *     reading. On a page about someone's death, a false positive is worse than
+ *     a missed opportunity.
+ *   - Once per session, persisted, so a returning reader is never nagged.
+ *   - Suppressed entirely once the reader has converted. Nobody should be asked
+ *     again after they have already said yes.
+ *   - Suppressed under prefers-reduced-motion, which correlates with users who
+ *     do not want surprise interfaces.
+ */
+export function useExitIntent(enabled: boolean, onExit: () => void): void {
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    if (prefersReducedMotion()) return;
+    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    try {
+      if (window.sessionStorage.getItem(EXIT_SHOWN_KEY)) return;
+    } catch {
+      /* private mode: fall through and allow one show */
+    }
+
+    const onLeave = (e: MouseEvent) => {
+      // relatedTarget null plus a negative Y means the pointer left the document
+      // through the top edge, rather than moving to another element.
+      if (e.relatedTarget || e.clientY > 4) return;
+      try {
+        window.sessionStorage.setItem(EXIT_SHOWN_KEY, "1");
+      } catch {
+        /* nothing to do */
+      }
+      document.removeEventListener("mouseout", onLeave);
+      onExit();
+    };
+
+    document.addEventListener("mouseout", onLeave);
+    return () => document.removeEventListener("mouseout", onLeave);
+  }, [enabled, onExit]);
+}
+
+/** Stops the exit offer from ever appearing again, once someone has converted. */
+export function suppressExitIntent(): void {
+  try {
+    window.sessionStorage.setItem(EXIT_SHOWN_KEY, "1");
+  } catch {
+    /* nothing to do */
+  }
+}
