@@ -32,6 +32,36 @@ one-line change with no further development.
 - `UK_ENTITY.registeredAddress` — the registered office address. The example wording
   falls back to a shorter form without it.
 
+
+## Imagery (resolved 2026-08-03)
+
+The official TZT asset pack is wired in. There are **no placeholder or broken
+images left**: the Lovable CDN pointer files that 404d outside Lovable are gone,
+and every image is a real bundled import that works in development and production.
+
+- Originals:  (never imported, so never bundled)
+- Pipeline:  (scripts/optimise-images.mjs, needs sharp)
+- Generated:  and  — both COMMITTED,
+  so no deploy host has to compile a native binary
+- Alt text:  — hand written, edit it there
+- Rendering: 
+To add or change an image: drop it in , add its alt text,
+run , and reference the new key.
+
+**Three images in the pack are unused** and described in alt-text.ts ready for use:
+, , . Two are small (257x215 and
+194x259) so they suit small squares only.
+
+**Fatima's portrait is in and keyed to her contact record**, not to the page. It
+appears automatically when  is swapped to  on 17 August;
+until then the cover contact gets a monogram, because one person's face above
+another person's name is a misrepresentation rather than a placeholder.
+
+**Still needed for the hero at very large viewports.** The family legacy image is
+1600px wide, which covers up to about a 1600px viewport at 1x. On a 2560px display
+it is being stretched. Nothing is broken and the heavy scrim hides most of it, but
+a 2400px version of that one photograph would remove the last soft edge.
+
 ## Not implemented, and why
 
 - **Tier 0: Beacon sync and the legacy dashboard.** Blocked on Farzan, outside this
