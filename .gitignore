@@ -31,6 +31,10 @@ dist-ssr
 .wrangler/
 .dev.vars
 
+# Local agent/editor tooling. Contains a localhost dev-server config and is not
+# part of the deployable project.
+.claude/
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
