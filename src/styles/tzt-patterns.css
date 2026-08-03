@@ -94,8 +94,16 @@
   color: var(--tzt-teal-deep);
   margin-bottom: 12px;
 }
+/* Every dark surface must be listed here. teal-deep is correct on white and
+   fails badly on ink: measured 2.07:1 on the manifesto band before .tzt-manifesto
+   was added to this selector. If a new dark section class is introduced, add it
+   here at the same time. */
 .tzt-dark .tzt-eyebrow,
-.tzt-deep .tzt-eyebrow {
+.tzt-deep .tzt-eyebrow,
+.tzt-manifesto .tzt-eyebrow,
+.tzt-closing .tzt-eyebrow,
+.tzt-contact-band .tzt-eyebrow,
+.tzt-hero .tzt-eyebrow {
   color: var(--tzt-on-dark-eyebrow);
 }
 .tzt-eyebrow::before {

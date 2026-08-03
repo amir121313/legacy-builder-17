@@ -29,7 +29,6 @@
   --shadow-soft: 0 10px 30px -10px rgba(6, 54, 66, 0.18);
 }
 
-
 /*
  * Design system definition.
  *
@@ -181,13 +180,13 @@
      --tzt-ink   was #000000. Pure black is harsher and carries none of the
                  brand hue. It now resolves to the deep teal-black. */
 :root {
-  --tzt-cream: #EDE8E4;              /* light cream, alt section bg */
+  --tzt-cream: #ede8e4; /* light cream, alt section bg */
   --tzt-cream-2: var(--tzt-mint);
   --tzt-muted: var(--tzt-slate);
   --tzt-teal-soft: var(--tzt-mint-soft);
   --tzt-gold: var(--tzt-amber);
   --tzt-burgundy: var(--tzt-berry);
-  --tzt-emergency: #B43006;          /* emergency/shahadat only */
+  --tzt-emergency: #b43006; /* emergency/shahadat only */
   --font-display: var(--tzt-font-display);
   --font-sans: var(--tzt-font-sans);
 }
@@ -200,14 +199,23 @@ body {
 
 /* Display + headings: Lato 900 (Black). H2/H3 Lato Bold (700). Body Lato
    Regular (400). Supporting Lato Light (300). */
-.font-display { font-family: var(--font-display); font-weight: 900; letter-spacing: -0.01em; line-height: 1.2; }
-h1.font-display, h2.font-display {
+.font-display {
+  font-family: var(--font-display);
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+h1.font-display,
+h2.font-display {
   font-family: var(--font-display) !important;
   font-weight: 900 !important;
   letter-spacing: -0.01em !important;
   font-style: normal !important;
 }
-h1.font-display em, h2.font-display em { font-style: normal; }
+h1.font-display em,
+h2.font-display em {
+  font-style: normal;
+}
 h3.font-display,
 p.font-display,
 span.font-display,
@@ -217,7 +225,9 @@ div.font-display {
   letter-spacing: -0.005em !important;
   font-style: normal !important;
 }
-.font-sans-tzt { font-family: var(--font-sans); }
+.font-sans-tzt {
+  font-family: var(--font-sans);
+}
 
 /* Reveal-on-scroll now lives in ./styles/tzt-patterns.css.
  *
@@ -233,31 +243,62 @@ div.font-display {
 .tzt-cream-bg {
   background-color: var(--tzt-cream);
   background-image:
-    radial-gradient(at 12% 8%, rgba(182,138,78,0.06) 0, transparent 50%),
-    radial-gradient(at 92% 0%, rgba(0,111,122,0.05) 0, transparent 45%);
+    radial-gradient(at 12% 8%, rgba(182, 138, 78, 0.06) 0, transparent 50%),
+    radial-gradient(at 92% 0%, rgba(0, 111, 122, 0.05) 0, transparent 45%);
 }
 
-.tzt-link-underline { position: relative; }
-.tzt-link-underline::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -2px;
-  height: 1px; background: currentColor; transform-origin: right;
-  transform: scaleX(1); transition: transform 400ms cubic-bezier(.6,.05,.01,.99);
+.tzt-link-underline {
+  position: relative;
 }
-.tzt-link-underline:hover::after { transform-origin: left; transform: scaleX(0); }
+.tzt-link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: currentColor;
+  transform-origin: right;
+  transform: scaleX(1);
+  transition: transform 400ms cubic-bezier(0.6, 0.05, 0.01, 0.99);
+}
+.tzt-link-underline:hover::after {
+  transform-origin: left;
+  transform: scaleX(0);
+}
 
 /* Hero figure: fade-in + gentle hover lift (desktop only) */
-.tzt-hero-figure { animation: tzt-hero-fade 900ms cubic-bezier(.2,.65,.2,1) both; }
-.tzt-hero-image { transition: transform 600ms cubic-bezier(.2,.65,.2,1), box-shadow 600ms cubic-bezier(.2,.65,.2,1); will-change: transform; }
+.tzt-hero-figure {
+  animation: tzt-hero-fade 900ms cubic-bezier(0.2, 0.65, 0.2, 1) both;
+}
+.tzt-hero-image {
+  transition:
+    transform 600ms cubic-bezier(0.2, 0.65, 0.2, 1),
+    box-shadow 600ms cubic-bezier(0.2, 0.65, 0.2, 1);
+  will-change: transform;
+}
 @media (hover: hover) and (pointer: fine) {
   .tzt-hero-figure:hover .tzt-hero-image {
     transform: translateY(-4px);
-    box-shadow: 0 40px 80px -32px rgba(2,46,51,0.45), 0 4px 10px rgba(2,46,51,0.08);
+    box-shadow:
+      0 40px 80px -32px rgba(2, 46, 51, 0.45),
+      0 4px 10px rgba(2, 46, 51, 0.08);
   }
 }
 @keyframes tzt-hero-fade {
-  from { opacity: 0; transform: translateY(12px); }
-  to   { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .tzt-hero-figure, .tzt-hero-image { animation: none; transition: none; }
+  .tzt-hero-figure,
+  .tzt-hero-image {
+    animation: none;
+    transition: none;
+  }
 }

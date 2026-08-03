@@ -1916,8 +1916,19 @@ function FaqItem({ item, defaultOpen }: { item: Faq; defaultOpen: boolean }) {
       {/* Open and closed state, including hiding the panel from assistive
           technology when closed, is entirely CSS driven off data-open on the
           list item. See .tzt-faq-panel in legacy-page.css. */}
+      {/*
+        Three elements, each with one job, because collapsing a grid row to zero
+        only works if the direct grid child has no intrinsic height of its own:
+          panel = the grid that animates 0fr to 1fr
+          clip  = the overflow boundary, no padding, so it can reach zero height
+          body  = the padding and type
+        Putting the padding on the clip element leaves the row stuck at the
+        padding height when closed.
+      */}
       <div id={panelId} role="region" aria-labelledby={buttonId} className="tzt-faq-panel">
-        <div>{item.a}</div>
+        <div className="tzt-faq-clip">
+          <div className="tzt-faq-body">{item.a}</div>
+        </div>
       </div>
     </li>
   );

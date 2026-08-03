@@ -415,7 +415,9 @@
   font-size: 16px;
   padding: 0 14px;
   height: 48px;
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 .tzt-field textarea {
   height: auto;
@@ -703,7 +705,9 @@
   overflow: hidden;
   border: 4px solid var(--tzt-paper);
   box-shadow: 0 12px 30px -14px rgba(2, 24, 30, 0.5);
-  transition: transform 200ms ease, box-shadow 200ms ease;
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
 }
 .tzt-contact-portrait:hover {
   transform: translateY(-3px);
@@ -759,7 +763,9 @@
   border-radius: var(--tzt-r);
   box-shadow: var(--tzt-shadow-sm);
   overflow: hidden;
-  transition: border-color 200ms ease, box-shadow 200ms ease;
+  transition:
+    border-color 200ms ease,
+    box-shadow 200ms ease;
 }
 .tzt-faq-item[data-open] {
   border-color: var(--tzt-teal);
@@ -799,7 +805,9 @@
   font-size: 1.3rem;
   font-weight: 400;
   line-height: 1;
-  transition: transform 250ms ease, background-color 200ms ease;
+  transition:
+    transform 250ms ease,
+    background-color 200ms ease;
 }
 .tzt-faq-item[data-open] .tzt-faq-mark {
   background: var(--tzt-teal-deep);
@@ -836,8 +844,14 @@
     grid-template-rows 320ms ease,
     visibility 0s;
 }
-.tzt-faq-panel > div {
+/* No padding on the clip element. A direct grid child with padding has that
+   padding as its minimum height, so the row never reaches zero and every closed
+   answer leaves a strip of empty space behind. */
+.tzt-faq-clip {
   overflow: hidden;
+  min-height: 0;
+}
+.tzt-faq-body {
   padding: 0 22px 22px;
   font-size: 0.97rem;
   line-height: 1.75;
