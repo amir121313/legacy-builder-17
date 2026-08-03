@@ -67,11 +67,19 @@ const FATIMA: NamedContact = {
 };
 
 /**
- * Swap to FATIMA on or after 17 August 2026. This is a deliberate one line
- * change rather than a date check: a date check would flip the page silently on
- * a day nobody is watching, and the return date can move.
+ * The live named contact.
+ *
+ * Switched to FATIMA on 2026-08-03 on instruction, ahead of the 17 August date
+ * the cover arrangement had assumed. The whole section now renders her name, role,
+ * portrait and the "Send Fatima a message" call to action, because every one of
+ * those reads from this object rather than being written out in the page.
+ *
+ * AZHAR is retained directly above, not deleted. If Fatima is unavailable again,
+ * changing this one line moves the entire section back to the cover contact and
+ * swaps her portrait for a monogram automatically, which is the correct behaviour:
+ * a name with the wrong face is a misrepresentation, not a placeholder.
  */
-export const NAMED_CONTACT: NamedContact = AZHAR;
+export const NAMED_CONTACT: NamedContact = FATIMA;
 
 /**
  * The one mailbox for legacy enquiries.

@@ -14,11 +14,11 @@
 
 import { ALT_TEXT } from "./alt-text";
 
-import fatimaCircle320_avif_160 from "./optimised/fatima-circle-320-160.avif";
+import fatimaCircle320_avif_180 from "./optimised/fatima-circle-320-180.avif";
 import fatimaCircle320_avif_320 from "./optimised/fatima-circle-320-320.avif";
-import fatimaCircle320_webp_160 from "./optimised/fatima-circle-320-160.webp";
+import fatimaCircle320_webp_180 from "./optimised/fatima-circle-320-180.webp";
 import fatimaCircle320_webp_320 from "./optimised/fatima-circle-320-320.webp";
-import fatimaCircle320_fb_160 from "./optimised/fatima-circle-320-160.jpg";
+import fatimaCircle320_fb_180 from "./optimised/fatima-circle-320-180.jpg";
 import fatimaCircle320_fb_320 from "./optimised/fatima-circle-320-320.jpg";
 import impactOrphan_avif_400 from "./optimised/impact-orphan-400.avif";
 import impactOrphan_avif_800 from "./optimised/impact-orphan-800.avif";
@@ -146,15 +146,15 @@ export const IMAGES = {
     width: 320,
     height: 320,
     avif: [
-      { src: fatimaCircle320_avif_160, w: 160 },
+      { src: fatimaCircle320_avif_180, w: 180 },
       { src: fatimaCircle320_avif_320, w: 320 },
     ],
     webp: [
-      { src: fatimaCircle320_webp_160, w: 160 },
+      { src: fatimaCircle320_webp_180, w: 180 },
       { src: fatimaCircle320_webp_320, w: 320 },
     ],
     fallback: [
-      { src: fatimaCircle320_fb_160, w: 160 },
+      { src: fatimaCircle320_fb_180, w: 180 },
       { src: fatimaCircle320_fb_320, w: 320 },
     ],
   },

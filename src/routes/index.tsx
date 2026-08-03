@@ -21,7 +21,7 @@ import {
   Landmark,
   Lock,
   Mail,
-  MessageCircle,
+  MessageSquare,
   ScrollText,
   ShieldCheck,
   Sprout,
@@ -2370,91 +2370,86 @@ function NamedContactSection() {
   const firstName = contact.name.split(" ")[0];
 
   return (
-    <section id="speak-to-our-team" className="tzt-sec tzt-contact-band">
+    <section id="speak-to-our-team" className="tzt-contact">
       <div className="tzt-wrap">
-        <div className="tzt-contact-grid">
-          <a
-            href={`mailto:${contact.email}`}
-            aria-label={`Email ${contact.name} about leaving a gift`}
-            className="tzt-contact-portrait"
-          >
+        <Reveal>
+          <div className="tzt-contact-grid">
             {/*
-              Fatima's portrait renders wherever the page names Fatima, and only
-              there. The gate is portraitAvailable on the contact record rather
-              than a page-level flag, because the pack contains one portrait and
-              the page currently names the cover contact until 17 August. Putting
-              her face above somebody else's name would be worse than a monogram,
-              so the monogram is the fallback. Swap NAMED_CONTACT to FATIMA in
-              src/config/contact.ts and the portrait appears with no other change.
+              The portrait is a figure, not a link.
+
+              It used to wrap a mailto:, which meant a photograph of a person was
+              also an invisible mail trigger: no affordance, and a screen reader
+              announced the whole portrait as "email Fatima about leaving a gift".
+              The message button beside it is the affordance, so the image is now
+              just an image and its alt text describes the person.
             */}
-            {contact.portraitAvailable && contact.portrait ? (
-              <Img image={contact.portrait} sizes="152px" />
-            ) : (
-              <Monogram name={contact.name} size={152} />
-            )}
-          </a>
+            <figure className="tzt-contact-figure">
+              <span className="tzt-contact-portrait">
+                {contact.portraitAvailable && contact.portrait ? (
+                  <Img image={contact.portrait} sizes="(max-width: 860px) 150px, 180px" />
+                ) : (
+                  /*
+                   * Monogram fallback, keyed to the contact record rather than to
+                   * the page. If NAMED_CONTACT moves back to the cover contact,
+                   * her face disappears with her name: one person's photograph
+                   * above another person's name is a misrepresentation.
+                   */
+                  <Monogram name={contact.name} size={180} />
+                )}
+              </span>
+            </figure>
 
-          <div style={{ minWidth: 0 }}>
-            <Eyebrow>Speak to our team</Eyebrow>
-            <h2 className="tzt-h2" style={{ color: T.onDark }}>
-              Questions about our work?
-            </h2>
-            <p style={{ margin: "18px 0 0", fontSize: 18, fontWeight: 700, color: T.onDark }}>
-              {contact.name}
-            </p>
-            <p style={{ margin: "4px 0 0", fontSize: 15, color: T.onDarkSoft }}>{contact.role}</p>
-            <p
-              style={{
-                margin: "18px 0 0",
-                maxWidth: "62ch",
-                fontSize: 16,
-                lineHeight: 1.75,
-                color: "rgba(255,255,255,0.95)",
-              }}
-            >
-              {firstName} can tell you about our work and the programmes your gift would support.
-              For questions about your Will, your estate or your tax position, please speak to your
-              own solicitor or adviser.
-            </p>
+            <div className="tzt-contact-body">
+              <Eyebrow>Speak to our team</Eyebrow>
+              <h2 className="tzt-h2">Questions About Our Work?</h2>
 
-            {/*
-              A form, not a mailto.
+              <p className="tzt-contact-name">{contact.name}</p>
+              <p className="tzt-contact-role">{contact.role}</p>
 
-              This was a bare mailto: link, which is a dead end. Nothing is
-              tracked, no expectation is set, the reader has to compose the email
-              themselves from a blank window, and on mobile a mailto frequently
-              opens nothing at all. A form removes all four problems and gives the
-              reader prompts instead of a blank page.
+              <p className="tzt-contact-copy">
+                {firstName} can tell you about our work and the programmes your gift would support.
+                For questions about your Will, your estate or your tax position, please speak to
+                your own solicitor or adviser.
+              </p>
 
-              The mailto survives underneath as a secondary route, because some
-              people genuinely prefer their own mail client, and taking that away
-              to force a form would be optimising the metric rather than the
-              person.
-            */}
-            <div className="tzt-cta-row tzt-cta-row-start" style={{ marginTop: 24 }}>
-              <button
-                type="button"
-                className="tzt-btn tzt-btn-white"
-                data-cta="contact-open-form"
-                onClick={callback.open}
-              >
-                <MessageCircle size={18} strokeWidth={2.2} aria-hidden />
-                Send {firstName} a message
-              </button>
+              {/*
+                A form, not a mailto.
+
+                A bare mailto: is a dead end: nothing tracked, no expectation set,
+                a blank compose window with no prompts, and on mobile it frequently
+                opens nothing at all. The mailto survives below as a secondary
+                route, because some people genuinely prefer their own mail client
+                and removing it would be optimising the metric rather than the
+                person.
+              */}
+              <div className="tzt-contact-actions">
+                <button
+                  type="button"
+                  className="tzt-btn tzt-btn-berry"
+                  data-cta="contact-open-form"
+                  onClick={callback.open}
+                >
+                  <MessageSquare size={18} strokeWidth={2} aria-hidden />
+                  Send {firstName} a message
+                </button>
+              </div>
+
+              <p className="tzt-contact-alt">
+                Or email{" "}
+                <a
+                  href={`mailto:${contact.email}`}
+                  data-cta="contact-email"
+                  className="tzt-email-link"
+                >
+                  {contact.email}
+                </a>{" "}
+                directly.
+                <br />
+                We reply by email, and we will not telephone you unless you ask us to.
+              </p>
             </div>
-            <p style={{ margin: "14px 0 0", fontSize: 15, color: T.onDarkSoft }}>
-              Or email{" "}
-              <a
-                href={`mailto:${contact.email}`}
-                data-cta="contact-email"
-                className="tzt-light-link"
-              >
-                {contact.email}
-              </a>{" "}
-              directly. We reply by email, and we will not telephone you unless you ask us to.
-            </p>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

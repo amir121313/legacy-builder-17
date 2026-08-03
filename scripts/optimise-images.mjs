@@ -74,8 +74,17 @@ const ROLES = {
   logo: { widths: [160, 320], quality: 82, useFullResolution: false },
   // Guide cover: 84px in the hero card, a little larger on mobile.
   cover: { widths: [180, 360], quality: 78, useFullResolution: false },
-  // Circular portrait, rendered at 152px.
-  portrait: { widths: [160, 320], quality: 80, useFullResolution: false },
+  /*
+   * Circular portrait in the contact section, rendered at 180px (150px on mobile).
+   *
+   * useFullResolution is on so the ladder adapts to whatever source is supplied.
+   * The pack ships a 320px copy, which yields 180 and 320: 320 into a 180px slot
+   * is 1.78x, just under the 2x a retina screen wants, and imperceptible on a
+   * photograph. If a higher resolution copy of the same shot is dropped into
+   * src/assets/source/ and `npm run images` is re-run, the 360 and 480 variants
+   * generate themselves and srcset picks them up with no code change.
+   */
+  portrait: { widths: [180, 360, 480], quality: 82, useFullResolution: true },
 };
 
 /** Only add the intrinsic width if it is meaningfully bigger than the top step. */

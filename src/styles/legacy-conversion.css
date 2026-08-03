@@ -555,12 +555,6 @@
   text-align: center;
 }
 
-.tzt-light-link {
-  color: var(--tzt-on-dark);
-  text-decoration: underline;
-  font-weight: 700;
-}
-
 /* Mobile alignment, matching the rule in legacy-page.css: headings and short
    leads centre, anything that is actually read stays left aligned. */
 @media (max-width: 767.98px) {
@@ -651,18 +645,227 @@
   object-fit: cover;
 }
 .tzt-logo-box picture,
-.tzt-hero-card-head picture,
-.tzt-contact-portrait picture {
+.tzt-hero-card-head picture {
   display: block;
 }
 .tzt-logo-box picture {
   height: 100%;
 }
+
+/* ============================================================
+   Named contact: "Questions About Our Work?"
+
+   WHY THIS SECTION IS LIGHT AND NOT THE TEAL BAND IT REPLACES
+
+   The brief asks for a thin white border AND a soft teal outer glow. Those pull
+   in opposite directions: a teal glow is invisible on the teal gradient this
+   section used to have, and a white border is invisible on white.
+
+   Resolved by going light and putting a faint mint ring immediately outside the
+   white border. The white ring reads against the mint, the mint reads against the
+   white section, and the teal glow sits outside both. The portrait is also cut out
+   on white in the asset pack, so a light section is what it was shot for.
+
+   White rather than mint-soft because the sections either side of this one (Trust,
+   then FAQ) are both mint-soft, and three mint bands in a row would merge into
+   one. White keeps the page's light and dark alternation intact.
+   ============================================================ */
+
+.tzt-contact {
+  background: var(--tzt-paper);
+  /* Deliberately more generous than --tzt-sec-lg. This is the one human moment on
+     a very long page and it earns the extra air. */
+  padding-block: clamp(72px, 9vw, 128px);
+}
+
+.tzt-contact-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: clamp(36px, 6vw, 72px);
+  /* Content centred against the portrait rather than top aligned. */
+  align-items: center;
+}
+
+.tzt-contact-figure {
+  margin: 0;
+  display: flex;
+  justify-content: center;
+}
+
+.tzt-contact-portrait {
+  display: block;
+  width: 180px;
+  height: 180px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  /* Thin white border. */
+  border: 5px solid var(--tzt-paper);
+  box-shadow:
+    /* mint ring: gives the white border something to read against on white */
+    0 0 0 6px rgba(0, 168, 168, 0.12),
+    /* drop shadow, tinted with brand ink rather than neutral grey */ 0 16px 34px -14px
+      rgba(6, 54, 66, 0.28),
+    /* soft teal outer glow */ 0 0 44px rgba(0, 168, 168, 0.2);
+  transition:
+    transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    box-shadow 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+/* Pointer devices only: on a touch screen :hover sticks after a tap and leaves
+   the portrait floating. */
+@media (hover: hover) and (pointer: fine) {
+  .tzt-contact-portrait:hover {
+    transform: translateY(-5px);
+    box-shadow:
+      0 0 0 6px rgba(0, 168, 168, 0.18),
+      0 26px 48px -16px rgba(6, 54, 66, 0.34),
+      0 0 60px rgba(0, 168, 168, 0.3);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tzt-contact-portrait,
+  .tzt-contact-portrait:hover {
+    transition: none;
+    transform: none;
+  }
+}
+
 .tzt-contact-portrait picture,
-.tzt-contact-portrait picture img {
+.tzt-contact-portrait img,
+.tzt-contact-portrait > span {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* ---------- Content column ---------- */
+
+.tzt-contact-body {
+  min-width: 0;
+}
+.tzt-contact-body .tzt-h2 {
+  /* Larger than a standard section heading. This is the only place on the page
+     where a person is speaking, so the hierarchy leans on it. */
+  font-size: clamp(1.9rem, 4.6vw, 2.9rem);
+  color: var(--tzt-ink);
+  max-width: 22ch;
+}
+
+.tzt-contact-name {
+  margin: 22px 0 0;
+  font-family: var(--tzt-font-sans);
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--tzt-ink);
+  letter-spacing: -0.01em;
+}
+.tzt-contact-role {
+  margin: 3px 0 0;
+  font-family: var(--tzt-font-sans);
+  font-size: 0.95rem;
+  color: var(--tzt-slate);
+}
+
+.tzt-contact-copy {
+  margin: 20px 0 0;
+  /* Capped for readability. Past roughly 65 characters a line costs comprehension,
+     and this paragraph is the section's compliance boundary, so it has to be read. */
+  max-width: 56ch;
+  font-size: 1.02rem;
+  line-height: 1.75;
+  color: var(--tzt-ink);
+}
+
+.tzt-contact-actions {
+  margin-top: 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.tzt-contact-actions .tzt-btn svg {
+  flex: none;
+}
+
+.tzt-contact-alt {
+  margin: 18px 0 0;
+  max-width: 56ch;
+  font-size: 0.92rem;
+  line-height: 1.7;
+  color: var(--tzt-slate);
+}
+
+/*
+ * Animated underline on the email address.
+ *
+ * A background-size transition rather than text-decoration, because
+ * text-decoration cannot be animated. The underline is always present, so the
+ * link is identifiable without relying on colour alone; hover thickens and
+ * darkens it rather than conjuring it from nothing, which would fail 1.4.1.
+ */
+.tzt-email-link {
+  color: var(--tzt-teal-deep);
+  font-weight: 700;
+  text-decoration: none;
+  background-image: linear-gradient(var(--tzt-teal-deep), var(--tzt-teal-deep));
+  background-repeat: no-repeat;
+  background-position: 0 100%;
+  background-size: 100% 1px;
+  padding-bottom: 2px;
+  transition:
+    background-size 240ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    color 240ms ease;
+}
+.tzt-email-link:hover {
+  color: var(--tzt-teal-dark);
+  background-image: linear-gradient(var(--tzt-teal-dark), var(--tzt-teal-dark));
+  background-size: 100% 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tzt-email-link {
+    transition: none;
+  }
+}
+
+/* ---------- Responsive ---------- */
+
+/* Tablet and below: stack and centre, keeping the spacing generous rather than
+   collapsing it. */
+@media (max-width: 860px) {
+  .tzt-contact-grid {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    text-align: center;
+    gap: 32px;
+  }
+  .tzt-contact-portrait {
+    width: 150px;
+    height: 150px;
+  }
+  .tzt-contact-body .tzt-h2,
+  .tzt-contact-copy,
+  .tzt-contact-alt {
+    max-width: 100%;
+  }
+  .tzt-contact-body .tzt-eyebrow {
+    justify-content: center;
+  }
+  .tzt-contact-actions {
+    justify-content: center;
+  }
+  /* The paragraph stays left aligned even when the block is centred. Centring a
+     paragraph this long gives every line a different starting position and costs
+     reading speed; same rule as the rest of the page. */
+  .tzt-contact-copy {
+    text-align: left;
+  }
+}
+
+@media (max-width: 560px) {
+  .tzt-contact-actions .tzt-btn {
+    width: 100%;
+  }
 }
 /*
  * The cover sits in a flex row, and <picture> is now the flex item rather than

@@ -102,7 +102,6 @@
 .tzt-deep .tzt-eyebrow,
 .tzt-manifesto .tzt-eyebrow,
 .tzt-closing .tzt-eyebrow,
-.tzt-contact-band .tzt-eyebrow,
 .tzt-hero .tzt-eyebrow {
   color: var(--tzt-on-dark-eyebrow);
 }
@@ -117,8 +116,7 @@
  * surface forces the same decision instead of inheriting a value that happens to
  * be wrong for it.
  */
-.tzt-deep .tzt-eyebrow,
-.tzt-contact-band .tzt-eyebrow {
+.tzt-deep .tzt-eyebrow {
   color: var(--tzt-mint);
 }
 .tzt-eyebrow::before {

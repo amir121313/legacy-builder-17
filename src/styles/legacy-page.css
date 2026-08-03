@@ -684,48 +684,9 @@
   margin-bottom: 18px;
 }
 
-/* ============================================================
-   Named contact band
-   ============================================================ */
-
-.tzt-contact-band {
-  background: linear-gradient(90deg, #00a6a7 0%, var(--tzt-teal-deep) 100%);
-}
-.tzt-contact-grid {
-  display: grid;
-  grid-template-columns: 152px minmax(0, 1fr);
-  gap: 40px;
-  align-items: center;
-}
-.tzt-contact-portrait {
-  display: block;
-  width: 152px;
-  height: 152px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 4px solid var(--tzt-paper);
-  box-shadow: 0 12px 30px -14px rgba(2, 24, 30, 0.5);
-  transition:
-    transform 200ms ease,
-    box-shadow 200ms ease;
-}
-.tzt-contact-portrait:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 38px -16px rgba(2, 24, 30, 0.55);
-}
-.tzt-contact-portrait img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-@media (max-width: 760px) {
-  .tzt-contact-grid {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 26px;
-  }
-}
+/* The named contact section now lives in legacy-conversion.css, rebuilt as a
+   light section. The teal band that was here is gone: see the note there for why
+   a teal glow and a white border cannot both read on a teal background. */
 
 /* ============================================================
    FAQ
