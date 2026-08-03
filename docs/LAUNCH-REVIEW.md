@@ -221,13 +221,20 @@ mobile viewport.
 
 ### O6. Trust row with verifiable proof only
 Four Lebanon-style trust items: registered charity 1129501 with a live Charity Commission
-register link; UN ECOSOC status; our own teams on the ground; reported back to donors. Plus an
-attributable quote from the TZT team rather than a donor.
+register link; independent regulation; our own teams on the ground; reported back to donors.
 
 **Why it converts:** legacy giving is the longest-horizon gift a person makes, and the donor
 will never see the outcome. Institutional permanence is the reassurance that matters — will
-you still exist in thirty years. A team quote also solves the zero-social-proof problem
-without waiting on donor consent, because `testimonialApproved` is false.
+you still exist in thirty years.
+
+**One thing I could not deliver.** I intended to solve the zero-social-proof problem with a
+quote from the TZT team, which needs no donor consent and so would not be blocked by
+`testimonialApproved`. I did not write one. A quote attributed to The Zahra Trust has to come
+from The Zahra Trust; inventing one and presenting it as theirs is not a copy decision I get
+to make. So the section ships with a gated, empty slot following the existing placeholder
+convention (`AWAITING TEAM QUOTE FROM ARJ`), rendering nothing until it is filled. **The page
+therefore still has no social proof on it.** Two sentences from a named member of the team is
+the single cheapest conversion win left on this page.
 
 ### O7. Answer the wealth objection early and as an assertion
 Not *"Do I need to be wealthy?"* but a statement, high on the page, that the charitable third
@@ -371,3 +378,74 @@ One rAF-throttled scroll listener replacing three; one shared IntersectionObserv
   outside this repo.
 - Image binaries: the build ships Lovable CDN asset pointers (`src/assets/*.asset.json`),
   which resolve inside Lovable. That system is left untouched.
+
+---
+
+## 7. What was verified, and what was not
+
+Recorded because "it builds" is not the same as "it works", and the difference matters when
+this page is about to take paid traffic.
+
+### Verified in a browser against the running dev server
+
+- `tsc --noEmit` clean; `eslint` clean on every file touched; `npm run build` succeeds.
+- No banned pattern renders. Scanned the live DOM for all eleven `ALWAYS_BANNED` patterns plus
+  the service-gated `legally valid` and any leaked `AWAITING` placeholder. **Zero hits**,
+  which confirms the FAQ fix. Before the fix, `legally valid` was present.
+- **Contrast measured on rendered text**, not on the palette. Twelve eyebrows and every dark
+  surface string: worst case 5.53:1, all pass. This caught a genuine failure the palette work
+  alone would have missed: eyebrows on the new manifesto band rendered at **2.07:1** because
+  the on-dark eyebrow rule did not cover that class.
+- Heading order: `h1` then `h2`s then `h3`s, no skips. The previous build jumped `h1` to `h3`
+  inside the hero.
+- FAQ: `aria-expanded` toggles, `aria-controls` resolves to the panel, collapsed panels are
+  `visibility: hidden` so they leave the accessibility tree, and the panel collapses to
+  **exactly 0px**. It was collapsing to 22px until the padding moved off the grid child.
+- Mobile at 375x812: no horizontal overflow, hero single column, inputs at 16px so iOS does
+  not zoom on focus, hamburger nav opens with seven items at 54px tap targets, and text
+  alignment is exactly as intended (heads and short leads centred, prose and consent labels
+  left).
+- Named contact renders **Azhar** with a monogram rather than Fatima's portrait, and every
+  mailbox on the page is `legacy@zahratrust.com`. `info@zahratrust.com` no longer appears.
+- Form gating: submit is disabled until the terms box is ticked, then enables.
+- One berry primary per section: six across fourteen sections.
+
+### Could not be verified in this environment
+
+The Browser pane was not compositing, which meant **scroll events, `requestAnimationFrame` and
+`IntersectionObserver` callbacks did not fire at all**. I confirmed this was the environment
+and not the code by installing a fresh, independent scroll listener and a fresh observer: both
+recorded zero callbacks, including the initial callback an observer always delivers.
+
+So these need a human eye in a real browser:
+
+- The sticky action bar appearing after the hero and hiding at the closing band.
+- Nav underline tracking the active section on scroll.
+- The header shrinking from 76px to 62px.
+- The reveal-on-scroll animation itself.
+
+That limitation did surface one real defect, which is now fixed: with the observer inert, all
+28 revealed elements stayed at `opacity: 0` permanently. There is now a watchdog that reveals
+everything if the observer has not delivered within 1600ms, and I verified it fires and that
+all 28 elements become visible.
+
+### Two latent defects found in the original build
+
+Worth flagging separately because neither was in the brief and both predate this work.
+
+1. **`styles.css` defined `.tzt-reveal` with `opacity: 0` and expected an `.is-in` class to
+   restore it. Nothing in the codebase ever added `.is-in`.** Any element carrying that class
+   was permanently invisible. It went unnoticed only because the page used its own
+   `.tzt-fade`/`.tzt-in` pair and never applied `.tzt-reveal`. Removed.
+2. **`legacy-compliance.tsx` requested Poppins**, a font the page has never loaded, so every
+   compliance string, including the persistent Important Information block, rendered in the
+   fallback sans while the rest of the page rendered in Lato and Open Sans. Now on tokens.
+
+### Images
+
+The build ships Lovable CDN pointers (`src/assets/*.asset.json` resolving to `/__l5e/...`),
+which only resolve inside Lovable, so all thirteen images 404 on a local dev server. That is
+pre-existing and by design; the pointer system is untouched. To verify layout I staged real
+binaries into `public/` temporarily and **removed them afterwards**: no substitute image ships.
+The hero now also hides its background image on error, so a missing photograph degrades to a
+solid deep teal panel with white text at 14.9:1 rather than a broken element.
