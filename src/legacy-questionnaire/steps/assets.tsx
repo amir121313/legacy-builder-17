@@ -97,7 +97,8 @@ export const assetsSteps: StepDef[] = [
             )}
           </FormField>
           <p className="mt-2 text-sm text-ink/70">
-            We record this so your solicitor has a full picture. We do not advise on insurance or investments.
+            We record this so your solicitor has a full picture. We do not advise on insurance or
+            investments.
           </p>
         </div>
         <div className="mt-8 flex flex-wrap gap-3">

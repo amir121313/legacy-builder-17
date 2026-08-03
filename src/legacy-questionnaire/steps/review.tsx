@@ -76,21 +76,12 @@ function buildCards(values: FormValues): Card[] {
       { label: "Address line 2", value: fmt(values.addressLine2) },
       { label: region.code === "US" ? "City" : "Town or city", value: fmt(values.addressCity) },
       {
-        label:
-          region.code === "UK"
-            ? "County"
-            : region.code === "CA"
-              ? "Province"
-              : "State",
+        label: region.code === "UK" ? "County" : region.code === "CA" ? "Province" : "State",
         value: fmt(values.addressRegion),
       },
       {
         label:
-          region.code === "UK"
-            ? "Postcode"
-            : region.code === "CA"
-              ? "Postal code"
-              : "ZIP code",
+          region.code === "UK" ? "Postcode" : region.code === "CA" ? "Postal code" : "ZIP code",
         value: fmt(values.addressPostcode),
       },
       ...(values.address ? [{ label: "Address (legacy)", value: fmt(values.address) }] : []),

@@ -38,16 +38,15 @@ function TermsModal({ onClose }: { onClose: () => void }) {
             purport to be a comprehensive or complete answer to any specific inheritance scenario,
             has been provided by The Zahra Trust (hereinafter referred to as &ldquo;the
             Organisation&rdquo;), and has not been independently verified for compliance with UK
-            laws on inheritance or taxation, or the laws of any other country. While the contents
-            of this website have been prepared in good faith, no representation, warranty,
-            assurance or undertaking (express or implied) is made, and no responsibility or
-            liability is or will be accepted by the Organisation or by its officers, employees,
-            members or agents in relation to the adequacy, accuracy, completeness or
-            reasonableness of the contents of this website. All and any such responsibility and
-            liability is expressly disclaimed. The recipient acknowledges and agrees that no
-            person has, nor is held out as having, any authority to give any statement, warranty,
-            representation, assurance or undertaking on behalf of the Organisation in connection
-            with the content of this website.
+            laws on inheritance or taxation, or the laws of any other country. While the contents of
+            this website have been prepared in good faith, no representation, warranty, assurance or
+            undertaking (express or implied) is made, and no responsibility or liability is or will
+            be accepted by the Organisation or by its officers, employees, members or agents in
+            relation to the adequacy, accuracy, completeness or reasonableness of the contents of
+            this website. All and any such responsibility and liability is expressly disclaimed. The
+            recipient acknowledges and agrees that no person has, nor is held out as having, any
+            authority to give any statement, warranty, representation, assurance or undertaking on
+            behalf of the Organisation in connection with the content of this website.
           </p>
           <p>
             No information set out, or referred to, in this website shall form the basis of any
@@ -56,12 +55,11 @@ function TermsModal({ onClose }: { onClose: () => void }) {
           <p>
             The Organisation gives no undertaking to provide any recipient with access to any
             additional information or to update the contents of this website or to give any
-            additional information, or to correct any inaccuracies in it which may become
-            apparent.
+            additional information, or to correct any inaccuracies in it which may become apparent.
           </p>
           <p>
-            By ticking the terms and conditions box you confirm that you have read and accept
-            these terms.
+            By ticking the terms and conditions box you confirm that you have read and accept these
+            terms.
           </p>
         </div>
         <div className="mt-6 flex justify-end">
@@ -120,9 +118,9 @@ function EmailStep({ ctx }: { ctx: StepContext }) {
         Let&rsquo;s begin. What&rsquo;s your email address?
       </h1>
       <p className="mt-5 text-ink/75 leading-relaxed">
-        Bismillah ir-Rahman ir-Raheem. By completing this form, you will receive a sample Will.
-        Your personal information will be stored securely.
-        Information will not be shared with other organisations.
+        Bismillah ir-Rahman ir-Raheem. By completing this form, you will receive a sample Will. Your
+        personal information will be stored securely. Information will not be shared with other
+        organisations.
       </p>
 
       <div className="mt-6 max-w-md">
@@ -141,9 +139,9 @@ function EmailStep({ ctx }: { ctx: StepContext }) {
         </FormField>
       </div>
       <p className="mt-4 text-sm text-ink/55">
-        We use your email only to send you a copy of your sample Will and to help you complete
-        the form. Your personal information will be stored securely and will not be shared with
-        other organisations.
+        We use your email only to send you a copy of your sample Will and to help you complete the
+        form. Your personal information will be stored securely and will not be shared with other
+        organisations.
       </p>
       <p className="mt-3 text-sm text-ink/55">
         Disclaimer: the sample Will has not been independently verified for every UK, US, or
@@ -205,7 +203,6 @@ function WelcomeStep({ ctx }: { ctx: StepContext }) {
   );
 }
 
-
 /**
  * Section: Introduction + Contact Details.
  *
@@ -251,7 +248,6 @@ export const introSteps: StepDef[] = [
     eyebrow: "Legacy of Zahra (sa)",
     render: (ctx) => <WelcomeStep ctx={ctx} />,
   },
-
 
   {
     id: "intro_region",
@@ -395,11 +391,7 @@ export const introSteps: StepDef[] = [
       const canContinue = line1.length > 0 && city.length > 0 && postcode.length > 0;
 
       const regionLabel =
-        region.code === "UK"
-          ? "County (optional)"
-          : region.code === "CA"
-            ? "Province"
-            : "State";
+        region.code === "UK" ? "County (optional)" : region.code === "CA" ? "Province" : "State";
       const postcodeLabel =
         region.code === "UK" ? "Postcode" : region.code === "CA" ? "Postal code" : "ZIP code";
 

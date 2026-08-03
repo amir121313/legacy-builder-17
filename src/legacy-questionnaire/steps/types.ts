@@ -89,7 +89,6 @@ export interface FormValues {
   // Consent
   privacyAccepted?: boolean;
   termsAccepted?: boolean;
-
 }
 
 export interface StepContext {

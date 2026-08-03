@@ -1,0 +1,19 @@
+# Legacy of Zahra (sa) | The Zahra Trust
+#
+# This page is a paid-traffic landing page and is intended to be indexed.
+#
+# If it needs to go live BEFORE legal sign-off is complete, replace the two lines
+# below with:
+#
+#   User-agent: *
+#   Disallow: /
+#
+# and add { name: "robots", content: "noindex, nofollow" } to the meta array in
+# src/routes/__root.tsx. robots.txt alone does not prevent indexing of a URL that
+# is linked from elsewhere; the meta tag is what actually keeps it out.
+
+User-agent: *
+Allow: /
+
+# The questionnaire is a form, not a page anyone should land on from search.
+Disallow: /questionnaire

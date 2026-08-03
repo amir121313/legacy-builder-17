@@ -16,6 +16,17 @@ dist-ssr
 .nitro
 *.local
 
+# Netlify build output and local CLI state. The SSR function is generated into
+# .netlify/functions-internal on every build and must never be committed.
+.netlify/
+
+# Secrets. MAILCHIMP_API_KEY lives here locally and in Netlify's environment
+# variables in production. .env was NOT ignored before, so the first person to
+# create one would have committed a live API key. See .env.example.
+.env
+.env.*
+!.env.example
+
 # Wrangler / Cloudflare
 .wrangler/
 .dev.vars

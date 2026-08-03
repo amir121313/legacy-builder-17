@@ -35,10 +35,28 @@ export const subscribeToMailchimp = createServerFn({ method: "POST" })
     const auth = `Basic ${Buffer.from(`anystring:${apiKey}`).toString("base64")}`;
     const base = `https://${dc}.api.mailchimp.com/3.0/lists/${MAILCHIMP_LIST_ID}/members/${subscriberHash}`;
 
-    const merge_fields: Record<string, string> = {};
+    const merge_fields: Record<string, unknown> = {};
     if (data.firstName) merge_fields.FNAME = data.firstName;
     if (data.lastName) merge_fields.LNAME = data.lastName;
     if (data.phone) merge_fields.PHONE = data.phone;
+    /*
+     * Postal address, only present when a printed guide was requested.
+     *
+     * Mailchimp's ADDRESS merge field takes a structured object rather than a
+     * string, hence the shape below. It is sent only when an address is supplied,
+     * so an audience without an ADDRESS merge field is unaffected while the
+     * postal option stays gated off.
+     */
+    if (data.address) {
+      merge_fields.ADDRESS = {
+        addr1: data.address.address1,
+        addr2: data.address.address2 ?? "",
+        city: data.address.city,
+        state: "",
+        zip: data.address.postcode,
+        country: "GB",
+      };
+    }
 
     try {
       const res = await fetch(base, {

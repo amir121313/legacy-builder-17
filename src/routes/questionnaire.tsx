@@ -11,7 +11,6 @@ export const Route = createFileRoute("/questionnaire")({
     }
   },
   head: () => ({
-
     meta: [
       { title: "Begin your Legacy Journey | The Zahra Trust" },
       {

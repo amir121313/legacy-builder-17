@@ -34,9 +34,7 @@ const ALWAYS_BANNED: BannedPattern[] = [
  * "legally valid" is only permitted inside an approved Will service surface,
  * so it is banned while willServiceApproved is false.
  */
-const SERVICE_GATED: BannedPattern[] = [
-  { label: "legally valid", pattern: /legally valid/gi },
-];
+const SERVICE_GATED: BannedPattern[] = [{ label: "legally valid", pattern: /legally valid/gi }];
 
 export const BANNED_COPY_PATTERNS: BannedPattern[] = [
   ...ALWAYS_BANNED,
@@ -60,7 +58,10 @@ export function findBannedCopy(text: string, source: string): BannedCopyMatch[] 
   const matches: BannedCopyMatch[] = [];
   if (!text) return matches;
   for (const { label, pattern } of BANNED_COPY_PATTERNS) {
-    const rx = new RegExp(pattern.source, pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`);
+    const rx = new RegExp(
+      pattern.source,
+      pattern.flags.includes("g") ? pattern.flags : `${pattern.flags}g`,
+    );
     let m: RegExpExecArray | null;
     while ((m = rx.exec(text)) !== null) {
       matches.push({ label, source, context: contextAround(text, m.index, m[0].length) });
@@ -81,15 +82,12 @@ export function scanRenderedCopyForBannedTerms(): BannedCopyMatch[] {
   const headText = Array.from(document.head?.querySelectorAll("meta, title") ?? [])
     .map((el) =>
       el.tagName === "TITLE"
-        ? el.textContent ?? ""
+        ? (el.textContent ?? "")
         : `${el.getAttribute("name") ?? el.getAttribute("property") ?? "meta"}: ${el.getAttribute("content") ?? ""}`,
     )
     .join("\n");
 
-  const matches = [
-    ...findBannedCopy(bodyText, "body"),
-    ...findBannedCopy(headText, "head"),
-  ];
+  const matches = [...findBannedCopy(bodyText, "body"), ...findBannedCopy(headText, "head")];
 
   for (const match of matches) {
     console.error(

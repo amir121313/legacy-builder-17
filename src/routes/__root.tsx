@@ -10,6 +10,10 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+// Imported so Vite hashes them and returns the built URL. Preloading a
+// hand-written path would 404 the moment the file content changed.
+import latin900 from "../assets/fonts/lato-900-latin.woff2?url";
+import openSansVariable from "../assets/fonts/open-sans-variable-latin.woff2?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -108,17 +112,30 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     ],
     links: [
       { rel: "stylesheet", href: appCss },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-      // Lato for display, Open Sans for body: the For Lebanon pairing.
-      //
-      // Playfair Display was previously requested here and used only inside
-      // code gated off by hadithCitationApproved and testimonialApproved, so an
-      // entire font family was downloaded on every page load and never painted.
-      // Pull quotes now use Georgia, which is a system font and costs nothing.
+      /*
+       * Fonts are self-hosted. See src/styles/tzt-fonts.css for why: the Google
+       * Fonts CDN transmits the visitor's IP to a third party on every page view,
+       * which is a poor trade for a UK charity page that collects personal data,
+       * and it also put two extra DNS lookups and TLS handshakes in front of
+       * first paint. The preconnects it needed are gone with it.
+       *
+       * Only the two faces used above the fold are preloaded. Preloading all six
+       * would compete with the hero image for bandwidth and make LCP worse, which
+       * is the usual way this optimisation backfires.
+       */
       {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Open+Sans:wght@400;600;700;800&display=swap",
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: latin900,
+        crossOrigin: "anonymous",
+      },
+      {
+        rel: "preload",
+        as: "font",
+        type: "font/woff2",
+        href: openSansVariable,
+        crossOrigin: "anonymous",
       },
     ],
   }),

@@ -5,6 +5,7 @@
 /* The Zahra Trust design system. Tokens then patterns, both taken from the For
    Lebanon campaign page, which the client confirmed as the basis for all TZT
    pages. Page code composes from these; it does not redeclare colours. */
+@import "./styles/tzt-fonts.css";
 @import "./styles/tzt-tokens.css";
 @import "./styles/tzt-patterns.css";
 @import "./styles/legacy-page.css";

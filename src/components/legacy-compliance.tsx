@@ -15,6 +15,20 @@ import { isResolved, unresolvedPlaceholders } from "../config/flags";
  * the page never loads, so every string here rendered in the fallback sans while
  * the rest of the page rendered in Lato and Open Sans.
  */
+/**
+ * Developer diagnostics for the gating in this module.
+ *
+ * Every warning here says the same kind of thing: a surface refused to render
+ * because a placeholder is unresolved. That is useful to whoever is wiring the
+ * content up and useless to a visitor, so it is stripped from production builds
+ * rather than printed into the console of a live charity website on every page
+ * load. import.meta.env.DEV is a compile-time constant, so these calls and their
+ * message strings are removed entirely by the bundler.
+ */
+function devWarn(...args: unknown[]): void {
+  if (import.meta.env.DEV) console.warn(...args);
+}
+
 const FONT = "var(--tzt-font-sans)";
 
 const C = {
@@ -90,14 +104,14 @@ export const UK_ADVICE_PROVIDERS: AdviceProvider[] = [
 
 export function ProviderList({ providers }: { providers: AdviceProvider[] }) {
   if (providers.length < 2) {
-    console.warn("[ProviderList] Refusing to render: at least two providers must be configured.");
+    devWarn("[ProviderList] Refusing to render: at least two providers must be configured.");
     return null;
   }
   const unresolved = providers
     .map((p, i) => (isResolved(p.name) ? null : `providers[${i}].name`))
     .filter(Boolean) as string[];
   if (unresolved.length > 0) {
-    console.warn(
+    devWarn(
       `[ProviderList] Refusing to render: unresolved placeholder(s): ${unresolved.join(", ")}.`,
     );
     return null;
@@ -183,7 +197,7 @@ export function IndependentAdviceSection({ embedded = false }: { embedded?: bool
   ).filter(Boolean) as string[];
   const showProviders = UK_ADVICE_PROVIDERS.length >= 2 && unresolved.length === 0;
   if (!showProviders) {
-    console.warn(
+    devWarn(
       `[IndependentAdviceSection] Provider list hidden: ${
         unresolved.length > 0
           ? `unresolved placeholder(s): ${unresolved.join(", ")}`
@@ -391,12 +405,12 @@ export function FooterEntityDetails({ style }: { style?: CSSProperties }) {
   const showRegistration = isResolved(UK_ENTITY.registrationNumber);
   const showAddress = isResolved(UK_ENTITY.registeredAddress);
   if (!showAddress) {
-    console.warn(
+    devWarn(
       "[FooterEntityDetails] Registered office line hidden: unresolved placeholder(s): UK_ENTITY.registeredAddress.",
     );
   }
   if (!showName && !showRegistration) {
-    console.warn(
+    devWarn(
       "[FooterEntityDetails] Refusing to render: unresolved placeholder(s): UK_ENTITY.legalName, UK_ENTITY.registrationNumber.",
     );
     return null;
@@ -443,13 +457,13 @@ export function ExampleWordingBlock() {
   }
 
   if (!hasAddress) {
-    console.warn(
+    devWarn(
       "[ExampleWordingBlock] Registered address unresolved: UK_ENTITY.registeredAddress. Using shortened example wording.",
     );
   }
 
   if (!exampleWordingAvailable) {
-    console.warn(
+    devWarn(
       "[ExampleWordingBlock] Refusing to render: unresolved placeholder(s): UK_ENTITY.legalName, UK_ENTITY.registrationNumber.",
     );
     return null;
@@ -552,7 +566,7 @@ export function ExampleWordingBlock() {
  */
 export function SolicitorHandoffStrip({ onOpen }: { onOpen: () => void }) {
   if (!exampleWordingAvailable) {
-    console.warn(
+    devWarn(
       "[SolicitorHandoffStrip] Hidden: example wording is unavailable, so there is nothing to hand over.",
     );
     return null;

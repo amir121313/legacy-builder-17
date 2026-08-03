@@ -835,6 +835,21 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
         data: {
           email,
           firstName,
+          /*
+           * The address is collected in the form and has to be sent, or a postal
+           * request silently captures an address and throws it away. Only sent
+           * when a printed copy was actually asked for.
+           */
+          ...(wantsPost
+            ? {
+                address: {
+                  address1: String(fd.get("address1") ?? "").trim(),
+                  address2: String(fd.get("address2") ?? "").trim(),
+                  city: String(fd.get("city") ?? "").trim(),
+                  postcode: String(fd.get("postcode") ?? "").trim(),
+                },
+              }
+            : {}),
           // Phone is no longer collected here. It was friction and a trust cost
           // at the moment of decision for no benefit, because we cannot ring
           // anybody without consent anyway. It is asked for on the intention and

@@ -29,9 +29,7 @@ const DRAFT_KEY = "legacy-of-zahra-draft";
 function ConsentSubmit({ ctx }: { ctx: StepContext }) {
   const { form, goNext, region } = ctx;
   const [accepted, setAccepted] = useState<boolean>(!!form.getValues("privacyAccepted"));
-  const [termsAccepted, setTermsAccepted] = useState<boolean>(
-    !!form.getValues("termsAccepted"),
-  );
+  const [termsAccepted, setTermsAccepted] = useState<boolean>(!!form.getValues("termsAccepted"));
   const [termsOpen, setTermsOpen] = useState(false);
   const [status, setStatus] = useState<"idle" | "submitting" | "error">("idle");
 
@@ -174,10 +172,7 @@ function ConsentSubmit({ ctx }: { ctx: StepContext }) {
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">
-              <h2
-                id="terms-title"
-                className="font-serif text-2xl text-teal-deep leading-tight"
-              >
+              <h2 id="terms-title" className="font-serif text-2xl text-teal-deep leading-tight">
                 Terms and Conditions of use of the example Will form
               </h2>
               <button
@@ -191,25 +186,24 @@ function ConsentSubmit({ ctx }: { ctx: StepContext }) {
             </div>
             <div className="mt-4 space-y-3 text-sm text-ink/80 leading-relaxed">
               <p>
-                The information in the Legacy of Zahra Will section of this website, which does
-                not purport to be a comprehensive or complete answer to any specific inheritance
+                The information in the Legacy of Zahra Will section of this website, which does not
+                purport to be a comprehensive or complete answer to any specific inheritance
                 scenario, has been provided by The Zahra Trust (hereinafter referred to as
                 &ldquo;the Organisation&rdquo;), and has not been independently verified for
                 compliance with UK laws on inheritance or taxation, or the laws of any other
                 country. While the contents of this website have been prepared in good faith, no
-                representation, warranty, assurance or undertaking (express or implied) is made,
-                and no responsibility or liability is or will be accepted by the Organisation or
-                by its officers, employees, members or agents in relation to the adequacy,
-                accuracy, completeness or reasonableness of the contents of this website. All and
-                any such responsibility and liability is expressly disclaimed. The recipient
-                acknowledges and agrees that no person has, nor is held out as having, any
-                authority to give any statement, warranty, representation, assurance or
-                undertaking on behalf of the Organisation in connection with the content of this
-                website.
+                representation, warranty, assurance or undertaking (express or implied) is made, and
+                no responsibility or liability is or will be accepted by the Organisation or by its
+                officers, employees, members or agents in relation to the adequacy, accuracy,
+                completeness or reasonableness of the contents of this website. All and any such
+                responsibility and liability is expressly disclaimed. The recipient acknowledges and
+                agrees that no person has, nor is held out as having, any authority to give any
+                statement, warranty, representation, assurance or undertaking on behalf of the
+                Organisation in connection with the content of this website.
               </p>
               <p>
-                No information set out, or referred to, in this website shall form the basis of
-                any contract.
+                No information set out, or referred to, in this website shall form the basis of any
+                contract.
               </p>
               <p>
                 The Organisation gives no undertaking to provide any recipient with access to any
@@ -231,7 +225,6 @@ function ConsentSubmit({ ctx }: { ctx: StepContext }) {
     </div>
   );
 }
-
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
   if (!value || value === "\u2014") return null;
@@ -272,8 +265,7 @@ function ThankYou({ ctx }: { ctx: StepContext }) {
         ? "Would like more information about leaving a gift"
         : "Not at this time";
 
-  const executors =
-    [v.executor1Name, v.executor2].filter((x) => x && x.trim()).join("; ") || "";
+  const executors = [v.executor1Name, v.executor2].filter((x) => x && x.trim()).join("; ") || "";
 
   return (
     <div>
@@ -373,9 +365,7 @@ function ThankYou({ ctx }: { ctx: StepContext }) {
           <blockquote className="mt-3 rounded-xl border border-ink/10 bg-teal-deep/[0.04] p-4 text-ink/85 italic leading-relaxed text-sm">
             &ldquo;{region.bequestWording}&rdquo;
           </blockquote>
-          <p className="mt-2 text-xs text-ink/50">
-            {region.charity.registrationLine}
-          </p>
+          <p className="mt-2 text-xs text-ink/50">{region.charity.registrationLine}</p>
         </div>
 
         <p className="mt-6 text-xs text-ink/55">
