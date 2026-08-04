@@ -1,28 +1,38 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { LegacyQuestionnaire } from "../legacy-questionnaire/LegacyQuestionnaire";
-import { willServiceApproved } from "@/config/flags";
+import { questionnaireLive } from "@/config/flags";
 
 export const Route = createFileRoute("/questionnaire")({
-  // Gated, not deleted. While willServiceApproved is false any inbound link
+  // Gated, not deleted. While questionnaireLive is false any inbound link
   // lands back on the landing page instead of erroring.
   beforeLoad: () => {
-    if (!willServiceApproved) {
+    if (!questionnaireLive) {
       throw redirect({ to: "/" });
     }
   },
   head: () => ({
     meta: [
-      { title: "Begin your Legacy Journey | The Zahra Trust" },
+      { title: "Your Islamic Will questionnaire | The Zahra Trust" },
       {
         name: "description",
         content:
-          "A calm, guided questionnaire to begin your Legacy of Zahra journey. Your answers are saved as you go.",
+          "A calm, guided questionnaire that gathers what your solicitor needs to prepare your Islamic Will. Your answers are saved as you go.",
       },
-      { property: "og:title", content: "Begin your Legacy Journey | The Zahra Trust" },
+      /*
+       * noindex is REQUIRED and stays until final sign off, alongside the
+       * netlify.toml header and robots.txt. Enumerated per-crawler as well as
+       * generically because the generic `robots` tag is honoured inconsistently.
+       *
+       * This is also a page people reach mid-task with their family details in
+       * a draft. It has no business appearing in a search result.
+       */
+      { name: "robots", content: "noindex, nofollow, noarchive, nosnippet" },
+      { name: "googlebot", content: "noindex, nofollow" },
+      { property: "og:title", content: "Your Islamic Will questionnaire | The Zahra Trust" },
       {
         property: "og:description",
         content:
-          "Continue the tradition of the Ahlulbayt (as). Share what you would like our team to know about your Legacy of Zahra journey.",
+          "Continue the tradition of the Ahlulbayt (as). Gather what your solicitor needs, in one place.",
       },
     ],
   }),

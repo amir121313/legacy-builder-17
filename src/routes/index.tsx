@@ -22,6 +22,7 @@ import {
   Lock,
   Mail,
   MessageSquare,
+  Phone,
   ScrollText,
   ShieldCheck,
   Sprout,
@@ -58,6 +59,7 @@ import {
   isResolved,
   namedContactApproved,
   postalGuideAvailable,
+  questionnaireLive,
   scholarReviewClaimApproved,
   testimonialApproved,
   videoApproved,
@@ -155,6 +157,9 @@ const T = {
   mint: "var(--tzt-mint)",
   mintSoft: "var(--tzt-mint-soft)",
   berry: "var(--tzt-berry)",
+  /* The text-safe berry. #c02357 measures 4.3:1 on white, which misses AA for
+     body text; berry-dark measures 5.6:1. Use this one for error copy. */
+  berryDark: "var(--tzt-berry-dark)",
   amber: "var(--tzt-amber)",
   ink: "var(--tzt-ink)",
   slate: "var(--tzt-slate)",
@@ -173,6 +178,19 @@ const NAV_ITEMS: Array<[label: string, id: string]> = [
   ["Why a Will", "why-will"],
   ["Your Impact", "impact"],
   ["How It Works", "how"],
+  /*
+   * Conditional, because the entry must not exist when the section does not: a
+   * nav link that scrolls to a missing id does nothing and looks broken, which
+   * is worse than an absent link.
+   *
+   * It is in the nav at all because "where is the questionnaire?" was a
+   * wayfinding complaint, and wayfinding is what a nav is for. Someone who
+   * arrived intending to start, or who came back to finish, should not have to
+   * scroll six sections to find it.
+   */
+  ...(questionnaireLive
+    ? ([["Questionnaire", "questionnaire"]] as Array<[label: string, id: string]>)
+    : []),
   ["Leave a Gift", "gift"],
   ["Questions", "faq"],
 ];
@@ -277,8 +295,30 @@ function Monogram({ name, size = 160 }: { name: string; size?: number }) {
   );
 }
 
-/* ---------- Callback modal context (shared across page) ---------- */
-const CallbackCtx = createContext<{ open: () => void }>({ open: () => {} });
+/* ---------- Callback modal context (shared across page) ----------
+ *
+ * Two modes, one dialog.
+ *
+ *   "enquiry"  the default. A general question about the charity's work. Email
+ *              is required, a phone number is optional, and nobody is rung
+ *              unless they left one.
+ *   "callback" someone has asked to be telephoned. The phone number is
+ *              REQUIRED, because a callback request without a number is not a
+ *              callback request, and the confirmation promises a call rather
+ *              than an email.
+ *
+ * The "callback" mode exists because of the 3 Aug standup. Mehak: "we are
+ * already doing the email, so instead of send Fatima a message we can say
+ * request a callback." Khalil: "we keep her email there, but the button would be
+ * a callback button, have Fatima call me." Note this REVERSES the "Send Fatima a
+ * message" label specified for the contact section in the previous round of
+ * work; the stakeholders changed their minds on the call, and her email address
+ * stays on the section as the secondary route exactly as Khalil asked.
+ */
+type CallbackMode = "enquiry" | "callback";
+const CallbackCtx = createContext<{ open: (mode?: CallbackMode) => void }>({
+  open: () => {},
+});
 
 /* ============================================================
    Page
@@ -286,9 +326,14 @@ const CallbackCtx = createContext<{ open: () => void }>({ open: () => {} });
 
 function LegacyPage() {
   const [callbackOpen, setCallbackOpen] = useState(false);
+  const [callbackMode, setCallbackMode] = useState<CallbackMode>("enquiry");
   const [callbackSubmitted, setCallbackSubmitted] = useState(false);
+  const [callbackSending, setCallbackSending] = useState(false);
+  const [callbackError, setCallbackError] = useState<string | null>(null);
   const [handoffOpen, setHandoffOpen] = useState(false);
   const [exitOpen, setExitOpen] = useState(false);
+
+  const wantsCall = callbackMode === "callback";
 
   useRevealRuntime();
   useScrollProgress();
@@ -334,18 +379,32 @@ function LegacyPage() {
     };
   }, []);
 
+  /*
+   * Reports failure honestly.
+   *
+   * This used to call setCallbackSubmitted(true) before doing anything else and
+   * swallow every error, on the stated grounds that "the request is already
+   * captured for the team". It is not: there is no Netlify form behind this
+   * dialog and Mailchimp is the only destination. So a failed request showed
+   * "Thank you. We have your details." over a request nobody had. Someone asking
+   * to be telephoned about their Will and never hearing back is the worst
+   * outcome this page can produce, so the success state now waits for a real
+   * success and a failure offers the email address instead.
+   */
   async function onCallbackSubmit(e: FormEvent) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget as HTMLFormElement);
     const email = String(fd.get("callbackEmail") ?? "").trim();
     const firstName = String(fd.get("callbackName") ?? "").trim();
     const phone = String(fd.get("callbackPhone") ?? "").trim();
-    setCallbackSubmitted(true);
     if (!email) return;
+
+    setCallbackError(null);
+    setCallbackSending(true);
     try {
       const { subscribeToMailchimp } = await import("@/lib/mailchimp.functions");
       const { getBeaconSource } = await import("@/lib/beacon");
-      await subscribeToMailchimp({
+      const result = await subscribeToMailchimp({
         data: {
           email,
           firstName,
@@ -354,13 +413,34 @@ function LegacyPage() {
           sourceTag: getBeaconSource(),
         },
       });
+      if (!result.ok) {
+        setCallbackError(
+          `We could not send that just now. Please email ${LEGACY_EMAIL} and we will come back to you.`,
+        );
+        return;
+      }
+      track("team_enquiry", { mode: callbackMode });
+      suppressExitIntent();
+      setCallbackSubmitted(true);
     } catch {
-      /* the request is already captured for the team; do not block the user */
+      setCallbackError(
+        `We could not send that just now. Please email ${LEGACY_EMAIL} and we will come back to you.`,
+      );
+    } finally {
+      setCallbackSending(false);
     }
   }
 
   return (
-    <CallbackCtx.Provider value={{ open: () => setCallbackOpen(true) }}>
+    <CallbackCtx.Provider
+      value={{
+        open: (mode: CallbackMode = "enquiry") => {
+          setCallbackMode(mode);
+          setCallbackError(null);
+          setCallbackOpen(true);
+        },
+      }}
+    >
       <a className="tzt-skip" href="#main">
         Skip to content
       </a>
@@ -402,6 +482,9 @@ function LegacyPage() {
         <ManifestoBand />
         {/* Ease, with independent advice folded in as step two */}
         <HowItWorksSection />
+        {/* Step one of what "How it works" just described. Mehak: "and where
+            is the questionnaire?" */}
+        <QuestionnaireSection />
         <WriteWillSection />
         {/* Mechanics, now that the reader wants them */}
         <GiftSection />
@@ -424,19 +507,36 @@ function LegacyPage() {
         open={callbackOpen}
         onOpenChange={(open) => {
           setCallbackOpen(open);
-          if (!open) setCallbackSubmitted(false);
+          if (!open) {
+            setCallbackSubmitted(false);
+            setCallbackError(null);
+          }
         }}
       >
         <DialogContent>
           <DialogHeader>
             <DialogTitle style={{ fontSize: 21, fontWeight: 900, color: T.ink, lineHeight: 1.25 }}>
-              Speak to Our Team About Leaving a Gift
+              {wantsCall
+                ? `Ask ${NAMED_CONTACT.name.split(" ")[0]} to call you`
+                : "Speak to Our Team About Leaving a Gift"}
             </DialogTitle>
             <DialogDescription style={{ fontSize: 15, lineHeight: 1.65, color: T.slate }}>
-              Our team can answer questions about The Zahra Trust and the programmes your gift would
-              support. For questions about your Will, your estate or your tax position, please speak
-              to your own solicitor or adviser. The Zahra Trust does not draft Wills and does not
-              give legal, tax or financial advice.
+              {wantsCall ? (
+                <>
+                  Leave your number and {NAMED_CONTACT.name.split(" ")[0]} will call you back about
+                  our work and the programmes your gift would support. For questions about your
+                  Will, your estate or your tax position, please speak to your own solicitor or
+                  adviser. The Zahra Trust does not draft Wills and does not give legal, tax or
+                  financial advice.
+                </>
+              ) : (
+                <>
+                  Our team can answer questions about The Zahra Trust and the programmes your gift
+                  would support. For questions about your Will, your estate or your tax position,
+                  please speak to your own solicitor or adviser. The Zahra Trust does not draft
+                  Wills and does not give legal, tax or financial advice.
+                </>
+              )}
             </DialogDescription>
           </DialogHeader>
           {callbackSubmitted ? (
@@ -456,9 +556,20 @@ function LegacyPage() {
               <strong style={{ display: "block", marginBottom: 8 }}>
                 Thank you. We have your details.
               </strong>
-              A member of the team will reply by email. Nobody will telephone you unless you asked
-              us to. If your question is about your Will, your estate or your tax position, please
-              speak to your own solicitor or adviser in the meantime.
+              {wantsCall ? (
+                <>
+                  {NAMED_CONTACT.name.split(" ")[0]} will call you on the number you gave us. If it
+                  is easier, you can email {LEGACY_EMAIL} instead. If your question is about your
+                  Will, your estate or your tax position, please speak to your own solicitor or
+                  adviser in the meantime.
+                </>
+              ) : (
+                <>
+                  A member of the team will reply by email. Nobody will telephone you unless you
+                  asked us to. If your question is about your Will, your estate or your tax
+                  position, please speak to your own solicitor or adviser in the meantime.
+                </>
+              )}
             </div>
           ) : (
             <form onSubmit={onCallbackSubmit} style={{ marginTop: 8, display: "grid", gap: 15 }}>
@@ -470,19 +581,45 @@ function LegacyPage() {
                 autoComplete="email"
                 required
               />
+              {/*
+                Required in callback mode. A callback request with no number is
+                not a callback request, and asking for one "optionally" on a
+                button that says "have Fatima call me" would collect requests
+                nobody can act on.
+              */}
               <Input
-                label="Phone number (optional)"
+                label={wantsCall ? "Phone number" : "Phone number (optional)"}
                 name="callbackPhone"
                 type="tel"
                 autoComplete="tel"
+                required={wantsCall}
               />
-              <Textarea label="Your message (optional)" name="callbackMessage" />
+              <Textarea
+                label={wantsCall ? "Anything we should know before we call (optional)" : "Your message (optional)"}
+                name="callbackMessage"
+              />
               <ConsentCheckbox name="callbackGiftConsent">
-                Please contact me about leaving a gift in my Will.
+                {wantsCall
+                  ? "Please call me about leaving a gift in my Will."
+                  : "Please contact me about leaving a gift in my Will."}
               </ConsentCheckbox>
               <FormNote>This form is not a request for legal or financial advice.</FormNote>
-              <button type="submit" className="tzt-btn tzt-btn-berry" data-cta="callback-submit">
-                Send my message
+              {callbackError ? (
+                <p role="alert" style={{ margin: 0, fontSize: 14, color: T.berryDark, fontWeight: 600 }}>
+                  {callbackError}
+                </p>
+              ) : null}
+              <button
+                type="submit"
+                className="tzt-btn tzt-btn-berry"
+                data-cta="callback-submit"
+                disabled={callbackSending}
+              >
+                {callbackSending
+                  ? "Sending…"
+                  : wantsCall
+                    ? "Request my callback"
+                    : "Send my message"}
               </button>
               <FormNote>
                 All conversations remain confidential. See our <PrivacyLink /> for how we handle
@@ -917,25 +1054,34 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
         <div className="tzt-hero-copy">
           <p className="tzt-eyebrow">Legacy of Zahra (sa)</p>
           {/*
-            Recognition, then relief.
+            A question, not a statement.
 
-            The build before this named the mechanism ("Request the Shia Islamic
-            Will Guide"); its replacement sold two different actions at once.
-            This names the reader's actual state instead. Recognition beats
-            persuasion here because it does not ask anyone to change their mind,
-            only to act on what they already believe: this audience knows a
-            wasiyyah is an obligation and knows they have not written one.
+            Changed on the 3 Aug standup at Mehak's request ("can we have
+            something like a question, more provoking"), which Khalil endorsed as
+            "the stronger statement". It replaces "The Islamic Will you have been
+            meaning to write", which named the reader's state accurately but
+            answered its own question and left nothing to sit with.
 
-            "Islamic Will" is kept for message match with the paid ads and for
-            organic relevance.
+            The cost is real and worth naming: this heading drops the phrase
+            "Islamic Will", so it no longer message-matches the paid ads on its
+            own. The keyword is carried immediately below in the lead and in the
+            form's own heading, both of which are above the fold, and the
+            qualifier row still says who the page is for. If paid performance
+            drops, that trade is the first thing to test.
           */}
           <h1 className="tzt-h1">
-            The Islamic Will you have been <span className="tzt-amber-word">meaning to write</span>.
+            What will you <span className="tzt-amber-word">leave behind</span>?
           </h1>
+          {/*
+            Mehak's wording, close to verbatim: "your will protects the people
+            you love, settles your duty, sets a legacy in motion". Three clauses,
+            ascending: protection, obligation, legacy. The guide promise is
+            explicit because she asked for "we'll email you the guide" to be
+            said plainly rather than left to the button.
+          */}
           <p className="tzt-hero-lead">
-            Everything settled the way your faith requires. Your family provided for, guardians
-            named for your children, your khums and religious dues cleared. And, if you choose,
-            something that keeps giving long after you.
+            Your Islamic Will protects the people you love, settles a duty your faith asks of you,
+            and sets a legacy in motion. Tell us where to send it and we will email you the guide.
           </p>
 
           <ul className="tzt-hero-list">
@@ -967,9 +1113,13 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
                 {GUIDE_REQUEST_COUNT.count} people
               </span>
             ) : (
+              /* "in the UK" is Khalil's, on the 3 Aug standup: "there's something
+                 very powerful about that geography." It turns a statement about a
+                 school of thought into a statement about a community someone
+                 belongs to. */
               <span>
                 <BookOpenText size={15} strokeWidth={2.2} aria-hidden /> Written for the Shia
-                community
+                community in the UK
               </span>
             )}
             <span>
@@ -1244,7 +1394,8 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
           >
             <p style={{ margin: 0 }}>
               The Legacy of Zahra (sa) guide is published by The Zahra Trust as general information
-              for the Shia community. It contains general information and example wording only. It
+              for the Shia community in the UK. It contains general information and example wording
+              only. It
               is not legal advice and is not a substitute for tailored advice from a qualified
               solicitor in your jurisdiction.
             </p>
@@ -1739,7 +1890,7 @@ function ImpactSection() {
             type="button"
             className="tzt-btn tzt-btn-ghost"
             data-cta="impact-leave-gift"
-            onClick={callback.open}
+            onClick={() => callback.open()}
           >
             Speak to our team about leaving a gift
           </button>
@@ -1796,7 +1947,14 @@ function HowItWorksSection() {
             </>
           }
           intro="Nothing is signed here and nothing is decided on this page. This is how a legacy gift is actually made."
-          headingWidth="26ch"
+          /*
+           * 44ch, not 26ch. Mehak asked on the 3 Aug standup for this heading to
+           * sit on one line; at 26ch it broke after "holds the" and orphaned the
+           * word the sentence turns on. The measure still constrains it, so it
+           * wraps naturally on narrow screens rather than being forced with
+           * nowrap, which would overflow on a phone.
+           */
+          headingWidth="44ch"
         />
 
         <ol className="tzt-grid tzt-grid-3 tzt-plain-list" style={{ marginTop: 40 }}>
@@ -1847,6 +2005,139 @@ function HowItWorksSection() {
               Start with the guide
             </button>
           </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   6b. THE QUESTIONNAIRE
+
+   Mehak, on the 3 Aug standup, looking at this page: "and where is the
+   questionnaire?" It existed only as an unlinked route that redirected
+   to the landing page, so the answer was nowhere.
+
+   Placed immediately after "How it works" on purpose. That section has
+   just told the reader step one is gathering their details and step two
+   is their solicitor drafting the Will. The questionnaire IS step one,
+   so this is the one place on the page where it needs no introduction:
+   it is the tool for the thing the reader was just told to do.
+
+   Deliberately NOT gated by willServiceApproved. That flag covers claims
+   about an online Will writing service, and this section makes none: it
+   promises a questionnaire that gathers answers, states plainly that it
+   calculates nothing, and hands the reader to their own solicitor. It is
+   gated by questionnaireLive instead. See src/config/flags.ts.
+   ============================================================ */
+function QuestionnaireSection() {
+  if (!questionnaireLive) return null;
+
+  /*
+   * Honesty as the persuasive move.
+   *
+   * The instinct on a page like this is to undersell the effort ("takes two
+   * minutes!"). That backfires here: someone who starts expecting two minutes
+   * and meets a question about their paternal half-siblings abandons and does
+   * not come back. Naming the real shape of the task up front, including that
+   * it saves as you go and that nothing is sent until they submit, is what makes
+   * starting feel safe rather than cheap.
+   */
+  const facts = [
+    {
+      icon: ClipboardCheck,
+      t: "Everything in one place",
+      b: "Your family, executors, guardians, assets and any bequests, gathered in the order a solicitor asks for them.",
+    },
+    {
+      icon: ShieldCheck,
+      t: "Saved as you go",
+      b: "Your answers stay on your own device as you work. Nothing reaches us until you choose to submit, and you can leave and come back.",
+    },
+    {
+      icon: ScrollText,
+      t: "It does not calculate shares",
+      b: "Inheritance shares are set according to the Imami Ja'fari school, by your own solicitor with your own scholarly guidance. This gathers facts, nothing more.",
+    },
+  ];
+
+  return (
+    /*
+       White, not tinted, because .tzt-pillar is itself mint-soft: on a tinted
+       section the cards would be the same colour as the ground behind them and
+       stop reading as cards. This matches WhyWillSection, which uses the same
+       pairing. The border above does the separation that a colour change would
+       otherwise do, since "How it works" is also white.
+    */
+    <section
+      id="questionnaire"
+      className="tzt-sec-lg"
+      style={{ background: T.white, borderTop: `1px solid ${T.line}` }}
+    >
+      <div className="tzt-wrap">
+        <SectionHead
+          eyebrow="Step one, properly"
+          heading={
+            <>
+              Gather what your solicitor will <span className="tzt-amber-word">ask you for</span>.
+            </>
+          }
+          intro="A guided questionnaire that walks through your family, your executors and your wishes, one question at a time. About twenty minutes, and you can stop whenever you like."
+          headingWidth="34ch"
+        />
+
+        <ul className="tzt-grid tzt-grid-3 tzt-plain-list" style={{ marginTop: 40 }}>
+          {facts.map(({ icon: Icon, t, b }) => (
+            <Reveal as="li" key={t} style={{ height: "100%" }}>
+              <div className="tzt-pillar">
+                <div className="tzt-pillar-ic" aria-hidden>
+                  <Icon size={24} strokeWidth={2.1} />
+                </div>
+                <h3>{t}</h3>
+                <p>{b}</p>
+              </div>
+            </Reveal>
+          ))}
+        </ul>
+
+        <Reveal>
+          <div className="tzt-cta-row" style={{ marginTop: 34 }}>
+            {/*
+              A real link, not a button with an onClick. The questionnaire is a
+              separate route, so this has to be middle-clickable, openable in a
+              new tab and visible to a crawler as a link. Router Link keeps the
+              client-side transition.
+            */}
+            <Link
+              to="/questionnaire"
+              className="tzt-btn tzt-btn-berry"
+              data-cta="questionnaire-start"
+            >
+              <ClipboardCheck size={18} strokeWidth={2} aria-hidden />
+              Start the questionnaire
+            </Link>
+            <button
+              type="button"
+              className="tzt-btn tzt-btn-ghost"
+              data-cta="questionnaire-guide-instead"
+              onClick={() => scrollToSection("guide")}
+            >
+              Not yet, send me the guide
+            </button>
+          </div>
+        </Reveal>
+
+        {/*
+          The same boundary line the rest of the page repeats, restated at the
+          point of the biggest ask. Khalil singled this repetition out as the
+          thing that keeps the boundary unmissable.
+        */}
+        <Reveal>
+          <p className="tzt-reassure" style={{ marginTop: 26 }}>
+            The Zahra Trust does not draft Wills and does not give legal, tax or religious advice.
+            Your own solicitor prepares your Will, and you are under no obligation to include us in
+            it.
+          </p>
         </Reveal>
       </div>
     </section>
@@ -1985,7 +2276,7 @@ function WriteWillSection() {
             type="button"
             className="tzt-btn tzt-btn-clear"
             data-cta="guided-leave-gift"
-            onClick={callback.open}
+            onClick={() => callback.open()}
           >
             Speak to our team about leaving a gift
           </button>
@@ -2082,7 +2373,7 @@ function GiftSection() {
                 type="button"
                 className="tzt-btn tzt-btn-berry"
                 data-cta="gift-callback"
-                onClick={callback.open}
+                onClick={() => callback.open()}
               >
                 Speak to our team about leaving a gift
               </button>
@@ -2413,24 +2704,35 @@ function NamedContactSection() {
               </p>
 
               {/*
-                A form, not a mailto.
+                A callback, not a message.
 
-                A bare mailto: is a dead end: nothing tracked, no expectation set,
-                a blank compose window with no prompts, and on mobile it frequently
-                opens nothing at all. The mailto survives below as a secondary
-                route, because some people genuinely prefer their own mail client
-                and removing it would be optimising the metric rather than the
-                person.
+                Changed on the 3 Aug standup. Mehak: "we are already doing the
+                email, so instead of send Fatima a message we can say request a
+                callback." Khalil: "we keep her email there, but the button would
+                be a callback button, have Fatima call me."
+
+                This REVERSES the "Send {firstName} a message" label specified in
+                the previous round of work on this section. The reasoning holds:
+                every other route on this page already ends in an email, so a
+                second email route adds nothing, while a voice call is the one
+                thing a legacy conversation actually needs and the only thing that
+                creates a Beacon task for her. Her email address stays directly
+                below as the secondary route, which is what Khalil asked for.
+
+                A bare mailto: remains a dead end on its own: nothing tracked, no
+                expectation set, and on mobile it frequently opens nothing at all.
+                It survives as the alternative because some people genuinely
+                prefer their own mail client.
               */}
               <div className="tzt-contact-actions">
                 <button
                   type="button"
                   className="tzt-btn tzt-btn-berry"
-                  data-cta="contact-open-form"
-                  onClick={callback.open}
+                  data-cta="contact-request-callback"
+                  onClick={() => callback.open("callback")}
                 >
-                  <MessageSquare size={18} strokeWidth={2} aria-hidden />
-                  Send {firstName} a message
+                  <Phone size={18} strokeWidth={2} aria-hidden />
+                  Have {firstName} call me
                 </button>
               </div>
 
@@ -2445,7 +2747,7 @@ function NamedContactSection() {
                 </a>{" "}
                 directly.
                 <br />
-                We reply by email, and we will not telephone you unless you ask us to.
+                We will only telephone you if you ask us to.
               </p>
             </div>
           </div>
@@ -2731,7 +3033,7 @@ function ClosingCTASection() {
               type="button"
               className="tzt-btn tzt-btn-clear"
               data-cta="closing-leave-gift"
-              onClick={callback.open}
+              onClick={() => callback.open()}
             >
               Speak to our team about leaving a gift
             </button>

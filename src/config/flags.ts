@@ -8,12 +8,35 @@
  */
 
 /**
- * Covers the online Will writing service: the service CTA card, the service
- * section, any claim that the output is legally valid in England and Wales,
- * any duration claim, the "Reviewed by qualified Shia scholars" line, and the
- * /questionnaire route.
+ * Covers the online Will WRITING SERVICE: the service CTA card, the service
+ * section, any claim that the output is legally valid in England and Wales, any
+ * duration claim, and the "Reviewed by qualified Shia scholars" line.
+ *
+ * These are unapproved marketing claims about a product that does not exist
+ * yet. Nothing here may render while this is false.
  */
 export const willServiceApproved = false;
+
+/**
+ * Covers the /questionnaire route.
+ *
+ * SPLIT OUT of willServiceApproved deliberately. The two were one flag, which
+ * conflated an unapproved claim ("your Will will be legally valid in England
+ * and Wales") with a capture-only intake form that makes no claim at all: it
+ * gathers answers, calculates nothing, and tells the supporter on every single
+ * screen that their own solicitor prepares the Will. Bundling them meant the
+ * questionnaire was unreachable, which is how a submission endpoint that had
+ * never worked went unnoticed for as long as it did.
+ *
+ * True so ARJ can review the questionnaire in place, as part of the website.
+ * What still holds it back from a public launch is NOT this flag:
+ *   - the route stays noindex (meta + netlify.toml header + robots.txt),
+ *   - the "in review" banner stays on the page,
+ *   - the copy stays PLACEHOLDER pending scholar and solicitor sign off,
+ *   - Netlify form notifications must be pointed at TZT's real destination.
+ * Do not remove any of those on the strength of this flag being true.
+ */
+export const questionnaireLive = true;
 
 /** Covers the supporter testimonial (quote, attribution and location). */
 export const testimonialApproved = false;

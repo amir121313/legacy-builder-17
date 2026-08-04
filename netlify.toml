@@ -57,3 +57,20 @@
   for = "/assets/*.woff2"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Defence in depth on the questionnaire's noindex.
+#
+# The route already sets a robots meta tag and robots.txt disallows it, but a
+# meta tag only works if the crawler renders the page and robots.txt only asks
+# politely. The header is the one that applies to the response itself, including
+# to /__forms.html, which is a real public URL that exists purely for Netlify's
+# form parser and should never surface in a search result.
+[[headers]]
+  for = "/questionnaire"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow, noarchive, nosnippet"
+
+[[headers]]
+  for = "/__forms.html"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

@@ -16,4 +16,9 @@ User-agent: *
 Allow: /
 
 # The questionnaire is a form, not a page anyone should land on from search.
+# Someone reaches it mid-task with their family details in a local draft.
 Disallow: /questionnaire
+
+# Exists only so Netlify can register the questionnaire's form fields at deploy
+# time. Never intended for a human reader.
+Disallow: /__forms.html
