@@ -11,10 +11,10 @@
  * region. Do not fork the questionnaire by region (Task 3).
  *
  * TODO: solicitor wording review, all three bequest strings.
- * TODO: UK terminology, confirm "legal adviser", charity + company numbers.
+ * TODO: UK terminology, confirm "solicitor", charity + company numbers.
  * TODO: Ontario terminology, Canadian wills are provincial; confirm Ontario
  *   "estate trustee" wording (and whether other provinces need variants).
- * TODO: US terminology, wills are state-level; confirm "legal adviser", EIN + DBA.
+ * TODO: US terminology, wills are state-level; confirm "lawyer", EIN + DBA.
  * TODO: regional legal wording, name a sign-off owner per region before launch.
  */
 
@@ -25,10 +25,19 @@ export interface RegionConfig {
   label: string;
   currencyCode: "GBP" | "CAD" | "USD";
   currencySymbol: "£" | "C$" | "$";
-  /** The local word for the lawyer who will draft the will. */
-  legalProfessional: "legal adviser";
-  /** Plural form (e.g. "legal advisers" / "legal advisers"). */
-  legalProfessionalPlural: "legal advisers";
+  /*
+   * The term for the professional who prepares the will, per region.
+   *
+   * A union, not a string, on purpose. ARJ's instruction was that these terms
+   * must never be mixed across regions: a UK reader sees "solicitor", a
+   * Canadian or US reader sees "lawyer", and "legal adviser" is not used because
+   * it is not the term any of the three markets uses for a will draftsperson.
+   * Typing it as a union means a future edit that puts "solicitor" on the US
+   * region fails the build instead of shipping.
+   */
+  legalProfessional: "solicitor" | "lawyer";
+  /** Plural form ("solicitors" / "lawyers"). */
+  legalProfessionalPlural: "solicitors" | "lawyers";
   charity: {
     legalName: string;
     /** Used in donor-facing summaries (no dashes, per TZT vocabulary). */
@@ -52,8 +61,8 @@ export const REGIONS: Record<RegionCode, RegionConfig> = {
     label: "United Kingdom",
     currencyCode: "GBP",
     currencySymbol: "£",
-    legalProfessional: "legal adviser",
-    legalProfessionalPlural: "legal advisers",
+    legalProfessional: "solicitor",
+    legalProfessionalPlural: "solicitors",
     charity: {
       legalName: "The Zahra Trust",
       displayName: "The Zahra Trust",
@@ -73,8 +82,8 @@ export const REGIONS: Record<RegionCode, RegionConfig> = {
     label: "Canada",
     currencyCode: "CAD",
     currencySymbol: "C$",
-    legalProfessional: "legal adviser",
-    legalProfessionalPlural: "legal advisers",
+    legalProfessional: "lawyer",
+    legalProfessionalPlural: "lawyers",
     charity: {
       legalName: "The Zahra Trust Canada",
       displayName: "The Zahra Trust Canada",
@@ -90,14 +99,14 @@ export const REGIONS: Record<RegionCode, RegionConfig> = {
     localTaxNote:
       "Tax treatment of charitable gifts differs in Canada. Please seek local tax advice from a qualified adviser.",
   },
-  // TODO: US terminology, state-level wills; confirm "legal adviser", EIN + DBA usage.
+  // TODO: US terminology, state-level wills; confirm "lawyer", EIN + DBA usage.
   US: {
     code: "US",
     label: "United States",
     currencyCode: "USD",
     currencySymbol: "$",
-    legalProfessional: "legal adviser",
-    legalProfessionalPlural: "legal advisers",
+    legalProfessional: "lawyer",
+    legalProfessionalPlural: "lawyers",
     charity: {
       legalName: "Zahra Foundation Ltd",
       displayName: "The Zahra Trust USA",

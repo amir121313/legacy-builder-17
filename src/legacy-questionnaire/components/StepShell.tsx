@@ -1,7 +1,10 @@
 import { ReactNode } from "react";
+import { Img } from "@/components/img";
+import { LEGACY_EMAIL } from "@/config/contact";
 import { ProgressBar } from "./ProgressBar";
 import { ReviewBadges } from "./ReviewBadges";
 import type { ReviewMeta } from "../steps/types";
+import type { RegionConfig } from "../config/regions";
 
 interface StepShellProps {
   current: number;
@@ -13,6 +16,8 @@ interface StepShellProps {
   sectionCount?: number;
   /** Internal review metadata for the current step (shown only in review mode). */
   review?: ReviewMeta;
+  /** Active region, drives the compliance footer wording + registration line. */
+  region?: RegionConfig;
   /** Section eyebrow shown above the heading. */
   eyebrow?: string;
   /** Main step heading. */
@@ -26,6 +31,24 @@ interface StepShellProps {
   footer?: ReactNode;
 }
 
+/**
+ * The frame every questionnaire screen sits in.
+ *
+ * The header is deliberately the SAME bar as the landing page, using the same
+ * `.tzt-topbar` / `.tzt-wrap` / `.tzt-logo-box` classes and the same logo
+ * image, rather than the wordmark-in-a-serif-face this component used when it
+ * arrived from the standalone repo. That header said "The Zahra Trust" in text
+ * while the landing page showed the real logo, and it was the first thing a
+ * visitor saw after pressing a button on the website: the moment the two
+ * surfaces stopped looking like one product. Nothing else in the flow does more
+ * to carry the trust built on the landing page across the click.
+ *
+ * Consequence to keep in mind: the questionnaire is a task, so the header does
+ * NOT carry the landing page's section nav or its berry CTA. Progress and a way
+ * out are the only two things a person needs from a header mid-form, and a
+ * "Request the guide" button here would compete with the form they are already
+ * filling in.
+ */
 export function StepShell({
   current,
   total,
@@ -33,6 +56,7 @@ export function StepShell({
   sectionIndex,
   sectionCount,
   review,
+  region,
   eyebrow,
   heading,
   intro,
@@ -43,28 +67,32 @@ export function StepShell({
 }: StepShellProps) {
   return (
     <div className="min-h-screen flex flex-col">
-      <header className="px-5 pt-6 pb-4 sm:px-8 sm:pt-8">
-        <div className="mx-auto w-full max-w-prose">
-          <div className="flex items-center justify-between mb-4">
-            <div className="font-serif text-teal-deep text-lg sm:text-xl tracking-tight">
-              The Zahra Trust
-              <span className="ml-2 text-gold/90 text-sm align-middle">Legacy of Zahra (sa)</span>
-            </div>
-            {canBack && onBack ? (
-              <button
-                type="button"
-                onClick={onBack}
-                className="text-sm font-medium text-teal-deep/70 hover:text-teal-deep"
-                aria-label="Back to previous question"
-              >
-                &larr; Back
-              </button>
-            ) : (
-              <span aria-hidden className="text-sm text-transparent">
-                .
-              </span>
-            )}
-          </div>
+      <header className="tzt-topbar" data-scrolled>
+        <div className="tzt-wrap tzt-nav-row">
+          <a
+            href="/"
+            aria-label="Legacy of Zahra (sa) home page"
+            style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}
+          >
+            <span className="tzt-logo-box">
+              <Img image="zahraTrustLogo" sizes="150px" priority />
+            </span>
+          </a>
+
+          {canBack && onBack ? (
+            <button type="button" onClick={onBack} className="btn-ghost" style={{ minHeight: 40 }}>
+              &larr; Back
+            </button>
+          ) : (
+            <span aria-hidden />
+          )}
+        </div>
+      </header>
+
+      {/* Progress sits below the bar, full width, so it reads as a property of
+          the page rather than an element of the navigation. */}
+      <div className="lq-progress-strip">
+        <div className="lq-wrap">
           <ProgressBar
             current={current}
             total={total}
@@ -73,36 +101,45 @@ export function StepShell({
             sectionCount={sectionCount}
           />
         </div>
-      </header>
+      </div>
 
-      <main className="flex-1 px-5 sm:px-8">
-        <div className="mx-auto w-full max-w-prose py-8 sm:py-12">
+      <main className="flex-1">
+        <div className="lq-wrap lq-main">
           <ReviewBadges review={review} />
-          {eyebrow ? (
-            <div className="uppercase tracking-[0.18em] text-xs font-semibold text-gold mb-3">
-              {eyebrow}
-            </div>
-          ) : null}
-          {heading ? (
-            <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-teal-deep">
-              {heading}
-            </h1>
-          ) : null}
-          {intro ? (
-            <div className="mt-4 text-ink/75 text-base sm:text-lg leading-relaxed">{intro}</div>
-          ) : null}
+          {eyebrow ? <div className="lq-eyebrow">{eyebrow}</div> : null}
+          {heading ? <h1 className="lq-heading">{heading}</h1> : null}
+          {intro ? <div className="lq-intro">{intro}</div> : null}
 
-          <div className="mt-8">{children}</div>
+          <div style={{ marginTop: heading || intro ? "2rem" : 0 }}>{children}</div>
         </div>
       </main>
 
       {footer ? (
-        <footer className="px-5 pb-8 sm:px-8 sm:pb-12">
-          <div className="mx-auto w-full max-w-prose flex flex-wrap items-center gap-3">
-            {footer}
-          </div>
-        </footer>
+        <footer className="lq-wrap lq-footer-actions">{footer}</footer>
       ) : null}
+
+      {/*
+        Per-screen compliance line. Deliberately on EVERY step, not only the
+        legal ones. Khalil singled the repeating pattern out on the landing page
+        review as the thing that keeps the boundary unmissable: general
+        information only, your own professional holds the pen. Repeating it here
+        also means no single screen can be screenshotted out of context and read
+        as advice.
+
+        PLACEHOLDER wording pending solicitor sign off.
+      */}
+      <div className="lq-wrap lq-compliance">
+        <p>
+          The Zahra Trust provides general information only, not legal, tax, or religious
+          advice. Please speak to your own {region ? region.legalProfessional : "legal adviser"}{" "}
+          before finalising your will.
+          {region ? ` ${region.charity.registrationLine}` : ""}
+        </p>
+        <p className="lq-compliance-help">
+          Your answers save as you go on this device. Need help? Email{" "}
+          <a href={`mailto:${LEGACY_EMAIL}`}>{LEGACY_EMAIL}</a>.
+        </p>
+      </div>
     </div>
   );
 }

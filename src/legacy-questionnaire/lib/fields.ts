@@ -1,9 +1,15 @@
 /**
  * Single source of truth for the field names captured by the form.
  *
- * Used both by the React submit handler and by the hidden static Netlify form
- * in index.vite.html. Keep the two in sync, Netlify detects fields from the
- * static HTML at deploy time, so every name here must also appear there.
+ * Netlify detects a form's fields from static HTML at deploy time and SILENTLY
+ * DROPS any field the POST body contains that the static form did not declare.
+ * So this list and the hidden form must match exactly, and a mismatch is
+ * invisible: the submission still succeeds, it just arrives incomplete.
+ *
+ * Rather than ask a human to keep two files in step, `npm run gen:forms`
+ * generates public/__forms.html from this array and `npm run check:forms`
+ * fails the build if the committed file has drifted. Add a field here and
+ * nowhere else.
  */
 export const NETLIFY_FORM_NAME = "legacy-of-zahra";
 
@@ -12,8 +18,17 @@ export const FIELD_NAMES = [
   "submissionRegion",
   "wantsMoreInfo",
   "source",
+  /** Set by api.ts so submissions can be routed per region in the inbox. */
+  "notifyInbox",
   // Applicant contact (captured first, Khalil change 1)
   "applicantEmail",
+  /*
+   * Optional. Leaving a number IS the callback consent, and it is the only
+   * field that lets the Beacon workflow create a call task for Fatima. The
+   * standalone build captured this and the copy in this repo did not, so the
+   * "have Fatima call me" path the 3 Aug standup asked for had nothing to call.
+   */
+  "applicantPhone",
   // Your details
   "firstNames",
   "gender",

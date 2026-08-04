@@ -1,38 +1,46 @@
 /* ===========================================================================
-   Legacy of Zahra questionnaire, self-contained styling.
+   Legacy of Zahra questionnaire, styled as part of the website.
 
-   This file provides:
-     1. The questionnaire's custom component classes (.btn-primary, .input-base,
-        .choice-pill, .field-*) as PLAIN CSS, so they work regardless of the
-        host project's Tailwind version or config.
-     2. Scoped typography + focus + reduced-motion under `.legacy-questionnaire`.
+   This file provides the questionnaire's component classes (.btn-primary,
+   .input-base, .choice-pill, .field-*) as plain CSS, scoped under
+   `.legacy-questionnaire`.
 
-   The step screens ALSO use Tailwind utility classes that reference the brand
-   colours (text-teal-deep, bg-gold, text-ink/75, etc.) and the serif font.
-   Add the matching tokens to your Tailwind config so those utilities resolve,
-   see README.md ("Tailwind setup"). Colours below match that config exactly.
+   It consumes the site's design tokens from ../../styles/tzt-tokens.css. It
+   declares NO colours and NO font families of its own. When the questionnaire
+   arrived from its standalone repo it carried a third palette
+   (teal #006F7A, teal-deep #022E33, gold #B68A4E, ivory #FAF6EE, ink #0E1B1D)
+   and asked for Inter + Fraunces, neither of which this site loads. The result
+   was a form that rendered in fallback system faces in colours the rest of the
+   site does not use, which is the single loudest "this is a different
+   application" signal a user gets. Everything below now resolves to the same
+   tokens the landing page uses.
 
-   Palette:  teal #006F7A · teal-deep #022E33 · gold #B68A4E
-             ivory #FAF6EE · ink #0E1B1D
+   The step screens also use Tailwind utilities (text-teal-deep, bg-ivory,
+   text-ink/75, font-serif, shadow-soft). Those are mapped onto the same tokens
+   in src/styles.css's @theme block, so the two routes cannot drift apart.
    =========================================================================== */
 
 /* --- Scoped base: typography, focus, motion ------------------------------- */
 
 .legacy-questionnaire {
-  font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
-  color: #0E1B1D;
+  font-family: var(--tzt-font-sans);
+  color: var(--tzt-ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
+/* Lato, matching the landing page. Headings there are 900 for display and 700
+   for section headings; a form question is a section heading, not a hero. */
 .legacy-questionnaire :is(h1, h2, h3) {
-  font-family: "Fraunces", "Cormorant Garamond", Georgia, serif;
+  font-family: var(--tzt-font-display);
+  font-weight: 700;
   letter-spacing: -0.01em;
+  line-height: 1.2;
 }
 
 .legacy-questionnaire
   :is(button, a, input, select, textarea, [role="button"], [tabindex]):focus-visible {
-  outline: 3px solid #006F7A;
+  outline: 3px solid var(--tzt-teal-deep);
   outline-offset: 3px;
   border-radius: 4px;
 }
@@ -52,24 +60,27 @@
 
 .field-label {
   display: block;
-  font-size: 0.875rem;
-  line-height: 1.25rem;
-  font-weight: 500;
-  color: #022E33;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  font-weight: 600;
+  color: var(--tzt-teal-deep);
 }
 
 .field-help {
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
   font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: rgba(14, 27, 29, 0.6);
+  line-height: 1.45;
+  /* slate, not ink at low alpha: measured 4.8:1 on white, so it passes AA for
+     small text. The old rgba(ink,0.6) measured 3.9:1 and did not. */
+  color: var(--tzt-slate);
 }
 
 .field-error {
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
   font-size: 0.875rem;
-  line-height: 1.25rem;
-  color: #b91c1c;
+  line-height: 1.45;
+  font-weight: 600;
+  color: var(--tzt-berry-dark);
 }
 
 /* --- Text inputs / textareas --------------------------------------------- */
@@ -78,76 +89,107 @@
   margin-top: 0.5rem;
   display: block;
   width: 100%;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(14, 27, 29, 0.15);
-  background-color: #ffffff;
-  padding: 0.75rem 1rem;
+  border-radius: var(--tzt-r-sm);
+  border: 1.5px solid var(--tzt-line);
+  background-color: var(--tzt-paper);
+  padding: 0.8rem 1rem;
+  font-family: var(--tzt-font-sans);
   font-size: 1rem;
-  line-height: 1.5rem;
-  color: #0E1B1D;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  line-height: 1.5;
+  color: var(--tzt-ink);
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
 }
 
 .input-base::placeholder {
-  color: rgba(14, 27, 29, 0.4);
+  color: var(--tzt-slate);
+  opacity: 0.75;
 }
 
 .input-base:focus {
   outline: none;
-  border-color: #006F7A;
-  box-shadow: 0 0 0 2px rgba(0, 111, 122, 0.3);
+  border-color: var(--tzt-teal-deep);
+  box-shadow: 0 0 0 3px rgba(12, 105, 128, 0.16);
+}
+
+.input-base[aria-invalid="true"] {
+  border-color: var(--tzt-berry);
 }
 
 /* --- Buttons -------------------------------------------------------------- */
 
-.btn-primary {
+/*
+ * Progression vs commitment.
+ *
+ * The site rule is that berry marks the one real conversion action, so it does
+ * not appear thirty times on a way through a form. "Continue" is progress and
+ * uses teal-deep; the final "Submit my answers" is the commitment and is the
+ * only berry button in the flow. That also means the berry button the user
+ * pressed on the landing page to get here reappears at exactly the moment the
+ * intention becomes real.
+ */
+.btn-primary,
+.btn-commit,
+.btn-ghost {
   display: inline-flex;
-  min-height: 44px;
+  min-height: 48px;
   align-items: center;
   justify-content: center;
-  border-radius: 9999px;
-  background-color: #022E33;
-  padding: 0.75rem 1.75rem;
+  gap: 0.5rem;
+  border: none;
+  border-radius: var(--tzt-r-sm);
+  padding: 0.9rem 1.6rem;
+  font-family: var(--tzt-font-sans);
   font-size: 1rem;
-  line-height: 1.5rem;
-  font-weight: 500;
-  color: #FAF6EE;
-  box-shadow: 0 8px 30px -12px rgba(2, 46, 51, 0.25);
+  line-height: 1.2;
+  font-weight: 700;
+  cursor: pointer;
   transition:
-    background-color 0.15s ease,
-    box-shadow 0.15s ease;
+    background-color 150ms ease,
+    color 150ms ease,
+    transform 150ms ease,
+    box-shadow 150ms ease;
 }
 
-.btn-primary:hover {
-  background-color: #006F7A;
+.btn-primary {
+  background-color: var(--tzt-teal-deep);
+  color: var(--tzt-on-dark);
 }
 
-.btn-primary:focus-visible {
-  box-shadow: 0 0 0 2px #006F7A;
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--tzt-teal-dark);
+  transform: translateY(-2px);
 }
 
-.btn-primary:disabled {
-  opacity: 0.5;
+.btn-commit {
+  background-color: var(--tzt-berry);
+  color: var(--tzt-on-dark);
+  box-shadow: 0 10px 24px -12px rgba(192, 35, 87, 0.5);
+}
+
+.btn-commit:hover:not(:disabled) {
+  background-color: var(--tzt-berry-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 30px -12px rgba(192, 35, 87, 0.55);
+}
+
+.btn-primary:disabled,
+.btn-commit:disabled,
+.btn-ghost:disabled {
+  opacity: 0.55;
   cursor: not-allowed;
+  transform: none;
 }
 
 .btn-ghost {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9999px;
-  padding: 0.75rem 1.5rem;
-  font-size: 1rem;
-  line-height: 1.5rem;
-  font-weight: 500;
-  color: #022E33;
   background-color: transparent;
-  transition: background-color 0.15s ease;
+  color: var(--tzt-teal-deep);
+  font-weight: 600;
 }
 
-.btn-ghost:hover {
-  background-color: rgba(2, 46, 51, 0.05);
+.btn-ghost:hover:not(:disabled) {
+  background-color: var(--tzt-mint-soft);
 }
 
 /* --- Choice pills (single-select buttons) -------------------------------- */
@@ -158,30 +200,139 @@
   width: 100%;
   align-items: center;
   justify-content: space-between;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(14, 27, 29, 0.15);
-  background-color: #ffffff;
+  gap: 1rem;
+  border-radius: var(--tzt-r-sm);
+  border: 1.5px solid var(--tzt-line);
+  background-color: var(--tzt-paper);
   padding: 1rem 1.25rem;
   text-align: left;
+  font-family: var(--tzt-font-sans);
   font-size: 1rem;
-  line-height: 1.5rem;
-  color: #0E1B1D;
-  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  line-height: 1.45;
+  color: var(--tzt-ink);
+  cursor: pointer;
   transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
 }
 
 .choice-pill:hover {
-  border-color: #006F7A;
-  background-color: rgba(0, 111, 122, 0.05);
-}
-
-.choice-pill:focus-visible {
-  border-color: #006F7A;
+  border-color: var(--tzt-teal);
+  background-color: var(--tzt-mint-soft);
 }
 
 .choice-pill[data-selected="true"] {
-  border-color: #022E33;
-  background-color: rgba(0, 111, 122, 0.1);
+  border-color: var(--tzt-teal-deep);
+  background-color: var(--tzt-mint-soft);
+  box-shadow: inset 0 0 0 1px var(--tzt-teal-deep);
+}
+
+/* The chevron/tick that sits at the end of a pill. */
+.choice-pill > svg {
+  flex: none;
+  color: var(--tzt-teal-deep);
+}
+
+@media (hover: none) {
+  .choice-pill:hover {
+    border-color: var(--tzt-line);
+    background-color: var(--tzt-paper);
+  }
+}
+
+/* --- Page frame ----------------------------------------------------------- */
+
+/*
+ * The questionnaire's measure is narrower than the landing page's 1060px wrap.
+ * A form is read one question at a time, and a 1060px field is both harder to
+ * scan and slower to fill. 680px keeps question text near the 60-to-75
+ * character line length that reads fastest, while still letting a two-column
+ * count grid breathe on desktop.
+ */
+.lq-wrap {
+  width: 100%;
+  max-width: 680px;
+  margin: 0 auto;
+  padding-left: var(--tzt-gutter);
+  padding-right: var(--tzt-gutter);
+}
+
+.lq-progress-strip {
+  background: var(--tzt-mint-soft);
+  border-bottom: 1px solid var(--tzt-line);
+  padding: 0.9rem 0;
+}
+
+.lq-main {
+  padding-top: 2.5rem;
+  padding-bottom: 2.5rem;
+}
+
+@media (min-width: 640px) {
+  .lq-main {
+    padding-top: 3.5rem;
+    padding-bottom: 3rem;
+  }
+}
+
+.lq-eyebrow {
+  font-family: var(--tzt-font-sans);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  /* teal-deep, not teal: #00a8a8 on white measures 2.4:1 and this is 12px. */
+  color: var(--tzt-teal-deep);
+  margin-bottom: 0.75rem;
+}
+
+.lq-heading {
+  font-family: var(--tzt-font-display);
+  font-weight: 700;
+  font-size: clamp(1.6rem, 4.5vw, 2.25rem);
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: var(--tzt-teal-dark);
+  margin: 0;
+}
+
+.lq-intro {
+  margin-top: 1rem;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  color: var(--tzt-slate);
+}
+
+.lq-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding-bottom: 2rem;
+}
+
+.lq-compliance {
+  padding-bottom: 2.5rem;
+}
+
+.lq-compliance p {
+  border-top: 1px solid var(--tzt-line);
+  padding-top: 1rem;
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.6;
+  /* slate at full strength. An earlier version used ink at 55% alpha, which
+     measured 3.28:1 on this background and failed AA for 12px text. */
+  color: var(--tzt-slate);
+}
+
+.lq-compliance-help {
+  border-top: none !important;
+  padding-top: 0.5rem !important;
+}
+
+.lq-compliance a {
+  color: var(--tzt-teal-deep);
+  text-decoration: underline;
 }

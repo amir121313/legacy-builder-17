@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite dev",
-    "build": "vite build",
+    "build": "npm run check:forms && vite build",
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --write .",
-    "images": "node scripts/optimise-images.mjs"
+    "images": "node scripts/optimise-images.mjs",
+    "gen:forms": "node scripts/gen-forms-html.mjs",
+    "check:forms": "node scripts/gen-forms-html.mjs --check"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

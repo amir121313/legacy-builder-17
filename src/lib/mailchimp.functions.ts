@@ -54,7 +54,9 @@ export const subscribeToMailchimp = createServerFn({ method: "POST" })
         city: data.address.city,
         state: "",
         zip: data.address.postcode,
-        country: "GB",
+        // Follows the selected region rather than a hardcoded "GB", which would
+        // have filed a Canadian or US address as a British one.
+        country: { UK: "GB", CA: "CA", US: "US" }[data.region],
       };
     }
 
@@ -75,7 +77,7 @@ export const subscribeToMailchimp = createServerFn({ method: "POST" })
         return { ok: false, error: "mailchimp_error" as const, status: res.status };
       }
 
-      const tags = buildBeaconTags(data.action, data.sourceTag);
+      const tags = buildBeaconTags(data.action, data.sourceTag, data.region);
       const tagRes = await fetch(`${base}/tags`, {
         method: "POST",
         headers: { Authorization: auth, "Content-Type": "application/json" },

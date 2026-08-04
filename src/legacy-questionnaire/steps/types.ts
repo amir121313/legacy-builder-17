@@ -9,6 +9,13 @@ export interface FormValues {
   // Captured on the very first screen so we can follow up even if the
   // supporter abandons the form part-way through (Khalil change 1).
   applicantEmail?: string;
+  /**
+   * Optional phone number. Leaving one is the callback consent: the 3 Aug
+   * standup asked for "have Fatima call me" rather than a message form, and
+   * this is the field that makes the Beacon call task possible. Absent means
+   * email only, which is what the landing page promises.
+   */
+  applicantPhone?: string;
 
   // Your details
   firstNames?: string;
