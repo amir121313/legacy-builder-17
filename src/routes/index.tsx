@@ -248,6 +248,16 @@ function SectionHead({
   eyebrow: string;
   heading: ReactNode;
   intro?: ReactNode;
+  /**
+   * Max width of the heading block, as any CSS length.
+   *
+   * MIND THE UNIT. This lands on the wrapper, whose font-size is the body's
+   * 16px, so a `ch` value resolves at roughly 9px per character while the
+   * heading inside renders at up to 42px. "44ch" therefore constrains the block
+   * to about 400px, not 44 heading characters, an error of about 2.6x. The
+   * existing `ch` values were all tuned by eye against that behaviour, so they
+   * are left alone; use rem or px when you want a width you can predict.
+   */
   headingWidth?: string;
   light?: boolean;
 }) {
@@ -595,7 +605,11 @@ function LegacyPage() {
                 required={wantsCall}
               />
               <Textarea
-                label={wantsCall ? "Anything we should know before we call (optional)" : "Your message (optional)"}
+                label={
+                  wantsCall
+                    ? "Anything we should know before we call (optional)"
+                    : "Your message (optional)"
+                }
                 name="callbackMessage"
               />
               <ConsentCheckbox name="callbackGiftConsent">
@@ -605,7 +619,10 @@ function LegacyPage() {
               </ConsentCheckbox>
               <FormNote>This form is not a request for legal or financial advice.</FormNote>
               {callbackError ? (
-                <p role="alert" style={{ margin: 0, fontSize: 14, color: T.berryDark, fontWeight: 600 }}>
+                <p
+                  role="alert"
+                  style={{ margin: 0, fontSize: 14, color: T.berryDark, fontWeight: 600 }}
+                >
                   {callbackError}
                 </p>
               ) : null}
@@ -1395,9 +1412,8 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
             <p style={{ margin: 0 }}>
               The Legacy of Zahra (sa) guide is published by The Zahra Trust as general information
               for the Shia community in the UK. It contains general information and example wording
-              only. It
-              is not legal advice and is not a substitute for tailored advice from a qualified
-              solicitor in your jurisdiction.
+              only. It is not legal advice and is not a substitute for tailored advice from a
+              qualified solicitor in your jurisdiction.
             </p>
             <p style={{ margin: 0 }}>
               By submitting your details, you agree that The Zahra Trust may contact you by email
@@ -1948,13 +1964,17 @@ function HowItWorksSection() {
           }
           intro="Nothing is signed here and nothing is decided on this page. This is how a legacy gift is actually made."
           /*
-           * 44ch, not 26ch. Mehak asked on the 3 Aug standup for this heading to
-           * sit on one line; at 26ch it broke after "holds the" and orphaned the
-           * word the sentence turns on. The measure still constrains it, so it
-           * wraps naturally on narrow screens rather than being forced with
-           * nowrap, which would overflow on a phone.
+           * Mehak asked on the 3 Aug standup for this heading to sit on one
+           * line; at 26ch it broke after "holds the" and orphaned the word the
+           * sentence turns on.
+           *
+           * In rem, not ch, because ch here resolves against the 16px wrapper
+           * rather than the 42px heading (see SectionHead). 54rem is wide enough
+           * for the full sentence at the desktop size and still narrower than
+           * the 1060px wrap, so it wraps naturally on smaller screens instead of
+           * being forced with nowrap, which would overflow a phone.
            */
-          headingWidth="44ch"
+          headingWidth="54rem"
         />
 
         <ol className="tzt-grid tzt-grid-3 tzt-plain-list" style={{ marginTop: 40 }}>
@@ -2079,7 +2099,11 @@ function QuestionnaireSection() {
           eyebrow="Step one, properly"
           heading={
             <>
-              Gather what your solicitor will <span className="tzt-amber-word">ask you for</span>.
+              {/* teal, not amber. Amber #dbaf68 measures 2.03:1 on white and
+                  needs 3:1 even at this size; it is the accent for dark
+                  surfaces, which is where both other amber words on this page
+                  sit. Every white section uses the teal word. */}
+              Gather what your solicitor will <span className="tzt-teal-word">ask you for</span>.
             </>
           }
           intro="A guided questionnaire that walks through your family, your executors and your wishes, one question at a time. About twenty minutes, and you can stop whenever you like."

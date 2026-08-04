@@ -38,14 +38,20 @@ export function ProgressBar({
           style={{ width: `${pct}%` }}
         />
       </div>
-      <div className="mt-2 flex items-center justify-between text-xs font-medium text-teal-deep/70">
+      <div className="mt-2 flex items-center justify-between text-xs font-medium text-teal-deep">
         <span>
           {hasSections ? (
             <>
-              <span className="text-gold font-semibold">
+              {/*
+                teal-deep, not gold. The amber #dbaf68 measured 1.93:1 against
+                this background at 12px, so the one piece of orientation text on
+                every screen of the form was the least legible thing on it. Amber
+                is a display accent on large type, never a colour for 12px text.
+              */}
+              <span className="font-semibold">
                 Section {sectionIndex} of {sectionCount}
               </span>
-              {label ? <span className="text-teal-deep/60"> · {label}</span> : null}
+              {label ? <span className="text-slate"> · {label}</span> : null}
             </>
           ) : (
             (label ?? "Your will intake")

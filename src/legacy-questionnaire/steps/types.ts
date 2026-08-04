@@ -108,6 +108,16 @@ export interface StepContext {
   canBack: boolean;
   current: number;
   total: number;
+  /**
+   * Number of sections in the CURRENTLY VISIBLE flow.
+   *
+   * Not the same as CANONICAL_SECTIONS.length, and that difference was visible
+   * on screen: the welcome screen advertised "11 short sections" from the
+   * canonical list while the progress bar directly above it said "Section 1 of
+   * 10", because Guardians only appears once there are children. Any screen
+   * quoting a section count must take it from here so the two cannot disagree.
+   */
+  sectionCount: number;
 }
 
 /**

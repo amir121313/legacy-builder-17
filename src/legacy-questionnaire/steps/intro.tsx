@@ -3,10 +3,10 @@ import { Disclaimer } from "../components/Disclaimer";
 import { FormField, ChoicePills } from "../components/FormField";
 import { StepDef, StepContext } from "./types";
 import { REGIONS, RegionCode } from "../config/regions";
-import { ESTIMATED_MINUTES, CANONICAL_SECTIONS } from "../config/questionnaire";
+import { ESTIMATED_MINUTES } from "../config/questionnaire";
 
 function WelcomeStep({ ctx }: { ctx: StepContext }) {
-  const { goNext, region } = ctx;
+  const { goNext, region, sectionCount } = ctx;
 
   return (
     <div>
@@ -34,9 +34,8 @@ function WelcomeStep({ ctx }: { ctx: StepContext }) {
         <span className="rounded-full bg-teal-deep/5 px-3 py-1">
           About {ESTIMATED_MINUTES} minutes
         </span>
-        <span className="rounded-full bg-teal-deep/5 px-3 py-1">
-          {CANONICAL_SECTIONS.length} short sections
-        </span>
+        {/* From the live flow, not CANONICAL_SECTIONS. See StepContext.sectionCount. */}
+        <span className="rounded-full bg-teal-deep/5 px-3 py-1">{sectionCount} short sections</span>
         <span className="rounded-full bg-teal-deep/5 px-3 py-1">Saved as you go</span>
       </div>
       {/* TODO: ARJ fiqh approval, du'a and honorific framing below. */}

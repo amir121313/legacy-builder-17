@@ -137,6 +137,30 @@ sends it.
 
 ---
 
+## The questionnaire's form registration
+
+`/questionnaire` submits to **Netlify Forms**, and Netlify discovers a form by
+parsing static HTML at deploy time. This site is server-rendered, so there is no
+static page containing the form. `public/__forms.html` exists purely to declare
+it, and the client POSTs to that path.
+
+That file is **generated** from `FIELD_NAMES` in
+`src/legacy-questionnaire/lib/fields.ts`:
+
+```bash
+npm run gen:forms
+```
+
+`npm run check:forms` runs as part of `npm run build` and fails the build if the
+committed file has drifted, or if any step writes a field that `FIELD_NAMES` does
+not declare. Both guards exist because **Netlify silently discards undeclared
+fields and still returns 200**: the submission looks successful and arrives
+missing answers, with nothing in any log. Add a field in `fields.ts` and nowhere
+else, then regenerate.
+
+Before this was in place, `api.ts` had been POSTing to a `/__forms.html` that did
+not exist, so no questionnaire submission could ever have been captured.
+
 ## After the first deploy
 
 1. **Set `MAILCHIMP_API_KEY`** and submit the guide form once. Confirm the contact
@@ -144,15 +168,29 @@ sends it.
    `LEGACY-GUIDE-DOWNLOAD`, `REGION-UK` and a `SOURCE-*` tag.
 2. **Submit the intention form** and confirm a `LEGACY-INTENTION-*` tag. This is
    the action worth the most and the one that was broken, so test it explicitly.
-3. **Indexing.** `public/robots.txt` currently allows crawling and disallows
-   `/questionnaire`. If this has to go live before legal sign-off, follow the
-   instructions in that file — and note that `robots.txt` alone does not prevent
-   indexing, so the meta tag change matters.
-4. **Analytics.** The page emits events to `window.dataLayer` and a
+3. **Complete the questionnaire once, end to end.** Two things must both happen,
+   and they are independent:
+   - the submission appears under **Site → Forms → `legacy-of-zahra`** with every
+     field populated, including `applicantPhone` and `termsAccepted`;
+   - the contact is tagged **`LEGACY-WILL-FORM-COMPLETE`** in Mailchimp, which is
+     the trigger Beacon uses to create the call task for Fatima.
+   If the tag is missing but the form entry is present, the answers are safe and
+   the follow-up has to be picked up by hand from the Forms inbox. The browser
+   console logs a warning saying exactly that.
+4. **Point the form notification** at TZT's real destination. Netlify → Forms →
+   Notifications. Until this is done, `notifyInbox` on the payload is only a
+   label; nobody is emailed when a questionnaire arrives.
+5. **Indexing.** `public/robots.txt` allows crawling and disallows
+   `/questionnaire` and `/__forms.html`. The questionnaire route also sets a
+   `noindex` meta tag and `netlify.toml` sets `X-Robots-Tag` on both paths. All
+   three are deliberate: `robots.txt` only asks politely and a meta tag needs the
+   page rendered. **Keep all three until final sign-off.** If the whole site has
+   to go live before legal sign-off, follow the instructions in `robots.txt`.
+6. **Analytics.** The page emits events to `window.dataLayer` and a
    `tzt:analytics` DOM event but no tag manager is installed. If you add GTM,
    its origin must be added to `script-src` and `connect-src` in the
    `Content-Security-Policy` in `netlify.toml`, or it will be blocked.
-5. **Headers.** `netlify.toml` sets HSTS, `X-Frame-Options: DENY` and a CSP. If
+7. **Headers.** `netlify.toml` sets HSTS, `X-Frame-Options: DENY` and a CSP. If
    anyone needs to embed this page in an iframe, both of those have to be relaxed.
 
 ## Things that are configuration, not deployment

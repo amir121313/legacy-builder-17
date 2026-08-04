@@ -29,14 +29,48 @@
  * the build and fails if the committed file is stale.
  */
 
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, "..");
 const FIELDS_TS = resolve(root, "src/legacy-questionnaire/lib/fields.ts");
+const QUESTIONNAIRE_DIR = resolve(root, "src/legacy-questionnaire");
 const OUT = resolve(root, "public/__forms.html");
+
+/**
+ * Every field name the form actually writes, found by scanning for
+ * react-hook-form calls across the questionnaire.
+ *
+ * This is the check that matters. Keeping the generated HTML in step with
+ * FIELD_NAMES is mechanical; the real failure is a step that registers a field
+ * nobody added to FIELD_NAMES, because then the supporter answers a question,
+ * the POST carries it, Netlify drops it for being undeclared, and the answer is
+ * gone with a 200 response and nothing in any log. That is exactly what had
+ * happened to `termsAccepted`, a required tick on two screens whose acceptance
+ * was never recorded anywhere.
+ */
+function fieldsWrittenByForm(dir) {
+  const used = new Set();
+  const walk = (d) => {
+    for (const entry of readdirSync(d, { withFileTypes: true })) {
+      const p = join(d, entry.name);
+      if (entry.isDirectory()) {
+        walk(p);
+      } else if (/\.tsx?$/.test(entry.name)) {
+        const s = readFileSync(p, "utf8");
+        for (const m of s.matchAll(
+          /form\.(?:register|setValue|watch|getValues)\(\s*"([A-Za-z][A-Za-z0-9_]*)"/g,
+        )) {
+          used.add(m[1]);
+        }
+      }
+    }
+  };
+  walk(dir);
+  return used;
+}
 
 /**
  * Pull the string literals out of `export const FIELD_NAMES = [ ... ] as const;`.
@@ -109,6 +143,22 @@ function main() {
   const fields = parseFieldNames(source);
   const formName = parseFormName(source);
   const html = renderFormsHtml(formName, fields);
+
+  // Always, in both modes: a field the form writes but has not declared is a
+  // silently discarded answer, so it fails the build rather than warning.
+  const declared = new Set(fields);
+  const undeclared = [...fieldsWrittenByForm(QUESTIONNAIRE_DIR)]
+    .filter((f) => !declared.has(f))
+    .sort();
+  if (undeclared.length) {
+    console.error(
+      "These fields are written by the questionnaire but missing from FIELD_NAMES.\n" +
+        "Netlify discards undeclared fields with a 200 response, so the answers would\n" +
+        "be lost with nothing in any log. Add them to fields.ts:\n  " +
+        undeclared.join("\n  "),
+    );
+    process.exit(1);
+  }
 
   const check = process.argv.includes("--check");
   if (check) {

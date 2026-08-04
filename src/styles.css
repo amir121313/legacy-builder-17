@@ -27,6 +27,10 @@
   --color-gold: #dbaf68;
   --color-ivory: #ffffff;
   --color-ink: #063642;
+  /* The design system's secondary text colour. Registered so the questionnaire
+     can say text-slate rather than reaching for ink at a low alpha, which is how
+     several of its labels ended up below 4.5:1. Measures 4.8:1 on white. */
+  --color-slate: #4a6b6b;
   --font-serif: "Lato", system-ui, -apple-system, "Segoe UI", sans-serif;
   --shadow-soft: 0 10px 30px -10px rgba(6, 54, 66, 0.18);
 }

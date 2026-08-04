@@ -185,6 +185,7 @@ export function WillIntakeForm() {
         canBack: stepIndex > 0,
         current: stepIndex,
         total: visibleSteps.length,
+        sectionCount: sectionOrder.length,
       })}
     </StepShell>
   );

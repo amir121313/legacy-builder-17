@@ -22,16 +22,20 @@ export function ReviewBadges({ review }: { review?: ReviewMeta }) {
       data-review-badges
       className="mb-5 flex flex-wrap items-center gap-2 rounded-lg border border-dashed border-gold/60 bg-gold/5 px-3 py-2"
     >
-      <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-gold">Internal</span>
+      {/* ink, not gold. Amber on the faint amber wash measured 2.03:1. These
+          badges are read by reviewers deciding what still needs sign off, so
+          they of all things have to be legible. The dashed amber border still
+          marks the block as internal. */}
+      <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-ink">Internal</span>
       {active.map((f) => (
         <span
           key={f.key}
-          className="inline-flex items-center rounded-full border border-gold/50 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-teal-deep/80"
+          className="inline-flex items-center rounded-full border border-gold/50 bg-white px-2.5 py-0.5 text-[11px] font-semibold text-teal-deep"
         >
           {f.label} required
         </span>
       ))}
-      {review.note ? <span className="text-[11px] italic text-ink/55">{review.note}</span> : null}
+      {review.note ? <span className="text-[11px] italic text-slate">{review.note}</span> : null}
     </div>
   );
 }
