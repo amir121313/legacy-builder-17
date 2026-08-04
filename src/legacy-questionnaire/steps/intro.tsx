@@ -18,8 +18,10 @@ function WelcomeStep({ ctx }: { ctx: StepContext }) {
         form is what makes the two surfaces read as one journey rather than a
         website and an application. PLACEHOLDER pending ARJ tone sign off.
       */}
+      {/* Title case, matching the landing hero exactly. The echo only works if
+          the two read as the same sentence. */}
       <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-teal-deep">
-        What will you leave behind?
+        What Will You Leave Behind?
       </h1>
       <p className="mt-5 text-ink/75 text-base sm:text-lg leading-relaxed">
         A Will protects the people you love, settles your duties, and sets a legacy in motion. This

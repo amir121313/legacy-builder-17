@@ -63,6 +63,14 @@
   --tzt-r-sm: 9px;
 
   /* One container width for the whole site */
+  /* One grid gutter for the whole page.
+     Mehak on the 3 Aug standup: "can we make sure that the gap is aligned?
+     These two call to action boxes are aligned with these boxes... this gap
+     should be aligned with this gap." The card grids were on 18px and the
+     button/CTA rows were on 12px, so a pair of CTA boxes sitting under a pair of
+     cards had a visibly tighter gap than the cards above them. Both now read
+     this, so they line up by construction rather than by coincidence. */
+  --tzt-gap: 18px;
   --tzt-wrap: 1060px;
   --tzt-gutter: 22px;
 

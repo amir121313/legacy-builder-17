@@ -174,7 +174,8 @@
 
 .tzt-sec-head {
   text-align: center;
-  max-width: 24ch;
+  /* The measure now lives on the h2 inside (see SectionHead), where a ch unit
+     resolves against the heading font rather than the 16px body font. */
   margin-inline: auto;
 }
 .tzt-sec-head .tzt-eyebrow {
@@ -273,7 +274,7 @@
 
 .tzt-grid {
   display: grid;
-  gap: 18px;
+  gap: var(--tzt-gap);
 }
 .tzt-grid-2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));

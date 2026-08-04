@@ -495,7 +495,9 @@
 .tzt-cta-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  /* Same gutter as .tzt-grid, so a CTA pair lines up with the card grid above
+     it. See --tzt-gap in tzt-tokens.css. */
+  gap: var(--tzt-gap);
   align-items: stretch;
   justify-content: center;
 }
@@ -719,18 +721,51 @@
   gap: 10px;
 }
 .tzt-faq-item {
+  position: relative;
   background: var(--tzt-paper);
   border: 1px solid var(--tzt-line);
   border-radius: var(--tzt-r);
   box-shadow: var(--tzt-shadow-sm);
   overflow: hidden;
   transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+    border-color 240ms ease,
+    box-shadow 240ms ease,
+    background-color 240ms ease,
+    transform 240ms ease;
+}
+
+/* The active-question highlight.
+   A teal bar down the leading edge, scaled from the centre so it wipes into
+   place rather than appearing. This is the thing that makes the open item read
+   as selected at a glance in a list of fifteen, which colour on the label alone
+   does not do. */
+.tzt-faq-item::before {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: 3px;
+  background: var(--tzt-teal);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 300ms cubic-bezier(0.22, 0.8, 0.24, 1);
+}
+.tzt-faq-item[data-open]::before {
+  transform: scaleY(1);
 }
 .tzt-faq-item[data-open] {
   border-color: var(--tzt-teal);
   box-shadow: var(--tzt-shadow);
+  background: var(--tzt-mint-soft);
+}
+/* Closed items lift very slightly on hover, so the whole row reads as
+   pressable rather than only the plus sign. */
+@media (hover: hover) and (pointer: fine) {
+  .tzt-faq-item:not([data-open]):hover {
+    border-color: var(--tzt-teal);
+    box-shadow: var(--tzt-shadow);
+    transform: translateY(-1px);
+  }
 }
 .tzt-faq-item > button {
   width: 100%;
@@ -767,13 +802,24 @@
   font-weight: 400;
   line-height: 1;
   transition:
-    transform 250ms ease,
-    background-color 200ms ease;
+    transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 240ms ease,
+    color 240ms ease;
 }
 .tzt-faq-item[data-open] .tzt-faq-mark {
   background: var(--tzt-teal-deep);
   color: var(--tzt-paper);
-  transform: rotate(45deg);
+  /* 135deg, not 45: a longer rotation reads as a deliberate transformation into
+     a minus sign rather than a nudge. */
+  transform: rotate(135deg);
+}
+@media (hover: hover) and (pointer: fine) {
+  .tzt-faq-item > button:hover .tzt-faq-mark {
+    background: var(--tzt-mint);
+  }
+  .tzt-faq-item[data-open] > button:hover .tzt-faq-mark {
+    background: var(--tzt-teal-dark);
+  }
 }
 
 /*
@@ -795,14 +841,14 @@
   grid-template-rows: 0fr;
   visibility: hidden;
   transition:
-    grid-template-rows 320ms ease,
-    visibility 0s linear 320ms;
+    grid-template-rows 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
+    visibility 0s linear 380ms;
 }
 .tzt-faq-item[data-open] .tzt-faq-panel {
   grid-template-rows: 1fr;
   visibility: visible;
   transition:
-    grid-template-rows 320ms ease,
+    grid-template-rows 380ms cubic-bezier(0.22, 0.8, 0.24, 1),
     visibility 0s;
 }
 /* No padding on the clip element. A direct grid child with padding has that
@@ -817,6 +863,41 @@
   font-size: 0.97rem;
   line-height: 1.75;
   color: var(--tzt-slate);
+  /* The answer settles in slightly behind the row opening, which reads as the
+     text following the space rather than being stretched by it. */
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 260ms ease 90ms,
+    transform 300ms cubic-bezier(0.22, 0.8, 0.24, 1) 90ms;
+}
+.tzt-faq-item[data-open] .tzt-faq-body {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* All of the above is decoration. Under prefers-reduced-motion the accordion
+   opens and closes instantly and the highlight is still applied, so the active
+   question is just as identifiable without any movement. */
+@media (prefers-reduced-motion: reduce) {
+  .tzt-faq-item,
+  .tzt-faq-item::before,
+  .tzt-faq-mark,
+  .tzt-faq-panel,
+  .tzt-faq-body {
+    transition: none !important;
+  }
+  .tzt-faq-item::before {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+  .tzt-faq-item[data-open]::before {
+    opacity: 1;
+  }
+  .tzt-faq-body {
+    opacity: 1;
+    transform: none;
+  }
 }
 
 /* ============================================================
@@ -1112,4 +1193,275 @@
     visibility: visible !important;
     max-height: none !important;
   }
+}
+
+/* ============================================================
+   Hero motion
+   ============================================================
+
+   The hero was a still photograph under a scrim. This adds three layers of
+   movement, in the order the eye notices them, all of which stop dead under
+   prefers-reduced-motion at the end of this block.
+
+   Everything animates transform and opacity only, so it stays on the
+   compositor and never triggers layout. The parallax layer reads
+   --tzt-scroll-y, written once per frame by useParallax() in tzt-page.ts, so
+   adding a layer costs no extra JavaScript.
+   ============================================================ */
+
+/* 1. Parallax on the photograph.
+      The image is over-sized and shifted upward as the page scrolls, so the
+      hero has depth without the content moving relative to the text. Scale
+      keeps the edges covered at the extremes of travel. */
+.tzt-hero-bg {
+  will-change: transform;
+  transform: translate3d(0, calc(var(--tzt-scroll-y, 0) * 0.18px), 0) scale(1.08);
+  transform-origin: center 30%;
+}
+
+/* 2. A very slow drift on the scrim's radial highlight, so the light on the
+      photograph is never completely static even before the visitor scrolls.
+      24 seconds is long enough that it reads as atmosphere rather than motion. */
+.tzt-hero-scrim {
+  animation: tzt-scrim-drift 24s ease-in-out infinite alternate;
+}
+@keyframes tzt-scrim-drift {
+  from {
+    background-position:
+      0% 0%,
+      18% 38%;
+  }
+  to {
+    background-position:
+      0% 0%,
+      26% 44%;
+  }
+}
+
+/* 3. Floating particles.
+      Pure CSS, no asset, no DOM per particle beyond a handful of spans. These
+      are dust in low light, not snow: low opacity, slow, and drifting upward so
+      the movement reads as calm rather than falling. */
+.tzt-hero-motes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.tzt-hero-motes span {
+  position: absolute;
+  bottom: -8%;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--tzt-on-dark);
+  opacity: 0;
+  animation: tzt-mote-rise linear infinite;
+  will-change: transform, opacity;
+}
+@keyframes tzt-mote-rise {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.5;
+  }
+  70% {
+    opacity: 0.32;
+  }
+  100% {
+    transform: translate3d(var(--drift, 14px), -118vh, 0);
+    opacity: 0;
+  }
+}
+
+/* ---------- The guidebook ----------
+   The hero's right-hand card carries the guide cover. It now opens: the cover
+   swings back on its spine to reveal a page behind it, then settles slightly
+   ajar so it reads as a book rather than a closed product shot.
+
+   Perspective is on the wrapper so the rotation has real depth. The animation
+   runs once, on load, and the hover state afterwards is a small lift, so the
+   object stays interactive without repeating the reveal. */
+.tzt-guidebook {
+  position: relative;
+  perspective: 1400px;
+  perspective-origin: 30% 50%;
+  flex: none;
+}
+.tzt-guidebook-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  animation: tzt-book-settle 1400ms cubic-bezier(0.22, 0.8, 0.24, 1) 220ms both;
+}
+/* The page behind the cover. Sits slightly inset and a touch lighter, so the
+   opened cover has something to reveal rather than a hole. */
+.tzt-guidebook-page {
+  position: absolute;
+  inset: 4% 0 6% 6%;
+  border-radius: 3px 6px 6px 3px;
+  background: linear-gradient(100deg, #f3efe7 0%, #fbf9f5 42%, #efe9df 100%);
+  box-shadow: inset 0 0 22px rgba(6, 54, 66, 0.1);
+  transform: translateZ(-6px);
+}
+/* Faint rules on the revealed page, so it is legible as a page at a glance
+   without carrying any text that would need approving. */
+.tzt-guidebook-page::after {
+  content: "";
+  position: absolute;
+  inset: 16% 14% 18% 16%;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(6, 54, 66, 0.13) 0 1px,
+    transparent 1px 13px
+  );
+}
+.tzt-guidebook-cover {
+  position: relative;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  border-radius: 3px 7px 7px 3px;
+  overflow: hidden;
+  box-shadow:
+    0 26px 50px -22px rgba(2, 30, 38, 0.6),
+    0 3px 10px rgba(2, 30, 38, 0.28);
+  animation: tzt-book-open 1500ms cubic-bezier(0.3, 0.9, 0.2, 1) 380ms both;
+}
+.tzt-guidebook-cover img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+/* The spine: a darker strip down the hinge, which is what makes the rotation
+   read as a cover opening rather than a card flipping. */
+.tzt-guidebook-cover::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 9px;
+  background: linear-gradient(
+    90deg,
+    rgba(2, 24, 30, 0.5) 0%,
+    rgba(2, 24, 30, 0.16) 55%,
+    transparent 100%
+  );
+}
+/* A sheen that sweeps across the cover as it opens. */
+.tzt-guidebook-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    104deg,
+    transparent 32%,
+    rgba(255, 255, 255, 0.3) 48%,
+    transparent 62%
+  );
+  opacity: 0;
+  animation: tzt-book-sheen 1500ms ease-out 380ms both;
+}
+
+@keyframes tzt-book-open {
+  from {
+    transform: rotateY(0deg);
+  }
+  /* Opens well past the resting angle, then eases back, so it settles like a
+     hinged object with weight instead of stopping on the mark. */
+  62% {
+    transform: rotateY(-38deg);
+  }
+  to {
+    transform: rotateY(-26deg);
+  }
+}
+@keyframes tzt-book-sheen {
+  from {
+    opacity: 0;
+    transform: translateX(-14%);
+  }
+  45% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(12%);
+  }
+}
+@keyframes tzt-book-settle {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tzt-guidebook:hover .tzt-guidebook-cover {
+    transition: transform 500ms cubic-bezier(0.2, 0.65, 0.2, 1);
+    transform: rotateY(-33deg) translateZ(4px);
+  }
+}
+
+/* ---------- Reduced motion ----------
+   Everything above is decoration. Under prefers-reduced-motion the hero becomes
+   what it was: a still photograph, a still scrim, no motes, and a guidebook
+   sitting open at its resting angle with no animation to get there. The
+   information is identical. */
+@media (prefers-reduced-motion: reduce) {
+  .tzt-hero-bg {
+    transform: none;
+    will-change: auto;
+  }
+  .tzt-hero-scrim {
+    animation: none;
+  }
+  .tzt-hero-motes {
+    display: none;
+  }
+  .tzt-guidebook-inner,
+  .tzt-guidebook-cover,
+  .tzt-guidebook-cover::after {
+    animation: none;
+  }
+  .tzt-guidebook-cover {
+    transform: rotateY(-20deg);
+  }
+  .tzt-guidebook:hover .tzt-guidebook-cover {
+    transition: none;
+    transform: rotateY(-20deg);
+  }
+}
+
+/* The questionnaire path in the hero card. Deliberately quieter than the guide
+   button above it: subordinate typography, no button chrome, and the time cost
+   stated so nobody starts a twenty minute form expecting a two minute one. */
+.tzt-hero-alt-path {
+  margin: 14px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--tzt-line);
+  font-family: var(--tzt-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--tzt-slate);
+  text-align: center;
+}
+.tzt-hero-alt-path span {
+  display: block;
+  font-size: 0.8125rem;
+  color: var(--tzt-slate);
+}
+.tzt-hero-alt-link {
+  color: var(--tzt-teal-deep);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.5px;
+}
+.tzt-hero-alt-link:hover {
+  color: var(--tzt-teal-dark);
 }

@@ -87,17 +87,14 @@ export const scholarReviewClaimApproved = false;
  * are the most commonly upheld complaint category against charity advertising.
  *
  * While this is false, each affected surface renders WITHOUT the number rather
- * than disappearing, so the page reads correctly either way. Three claims are
- * gated and each needs a source and a period before the flag flips:
+ * than disappearing, so the page reads correctly either way.
  *
- *   1. "91% of every pound reaches those we serve"
- *        needs: financial year, and the published accounts it comes from.
- *   2. "Holds ECOSOC consultative status with the United Nations"
- *        needs: year granted. The status itself is a matter of public record.
- *   3. "a water well that serves 200+ families for decades"
- *        needs: the programme figure this is drawn from.
+ * NOW TRUE. The organisation supplied the approved figures (see IMPACT_STATS in
+ * src/config/contact.ts), which replaced the unsourced placeholders this flag
+ * was holding back. One correction came with them: the page previously said
+ * "91% of every pound", and the approved figure is 90.5p in the pound.
  */
-export const impactClaimsApproved = false;
+export const impactClaimsApproved = true;
 
 /**
  * Covers the printed-guide-by-post option on the request form.

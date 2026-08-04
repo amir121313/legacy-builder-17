@@ -350,3 +350,150 @@ export function suppressExitIntent(): void {
     /* nothing to do */
   }
 }
+
+/* ============================================================
+   Count-up statistics
+   ============================================================ */
+
+/**
+ * Animates a number upward once it scrolls into view, then stops.
+ *
+ * Deliberately plain, for three reasons that matter more here than elsewhere:
+ *
+ *   - It writes to a ref, not React state. A counter that re-rendered a tree
+ *     this size sixty times a second would make scrolling worse than the
+ *     animation is worth.
+ *   - It runs exactly once. A figure that re-animates every time it re-enters
+ *     the viewport reads as a gimmick, and on a legacy page the numbers are
+ *     evidence, not decoration.
+ *   - Under prefers-reduced-motion it writes the final value immediately and
+ *     never starts a frame loop. The figure is information; the movement is not.
+ *
+ * The element keeps its full value in an aria-label supplied by the caller, so
+ * a screen reader announces "53M+" rather than whatever frame the animation
+ * happens to be on.
+ */
+export function useCountUp(
+  target: number,
+  { decimals = 0, durationMs = 1600 }: { decimals?: number; durationMs?: number } = {},
+) {
+  const ref = useRef<HTMLSpanElement | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+
+    const format = (n: number) =>
+      n.toLocaleString("en-GB", {
+        minimumFractionDigits: decimals,
+        maximumFractionDigits: decimals,
+      });
+
+    if (prefersReducedMotion()) {
+      el.textContent = format(target);
+      return;
+    }
+
+    // Start from zero so the first paint does not flash the final figure.
+    el.textContent = format(0);
+
+    let frame: number | null = null;
+    let start: number | null = null;
+    let done = false;
+
+    const tick = (now: number) => {
+      if (start === null) start = now;
+      const t = Math.min(1, (now - start) / durationMs);
+      // easeOutExpo: fast enough to feel responsive, settles rather than stops.
+      const eased = t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+      el.textContent = format(target * eased);
+      if (t < 1) {
+        frame = window.requestAnimationFrame(tick);
+      } else {
+        el.textContent = format(target);
+        done = true;
+      }
+    };
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver === "undefined") {
+      el.textContent = format(target);
+      return;
+    }
+
+    observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting || done || frame !== null) continue;
+          frame = window.requestAnimationFrame(tick);
+          observer?.disconnect();
+        }
+      },
+      { threshold: 0.4 },
+    );
+    observer.observe(el);
+
+    /*
+     * If the observer never delivers, the figure must still be readable. Same
+     * failure mode the reveal watchdog exists for: an element whose content only
+     * appears on an observer callback is invisible when the callback does not
+     * arrive.
+     */
+    const watchdog = window.setTimeout(() => {
+      if (!done && frame === null) el.textContent = format(target);
+    }, REVEAL_WATCHDOG_MS);
+
+    return () => {
+      window.clearTimeout(watchdog);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      observer?.disconnect();
+    };
+  }, [target, decimals, durationMs]);
+
+  return ref;
+}
+
+/* ============================================================
+   Parallax
+   ============================================================ */
+
+/**
+ * Drives a single CSS custom property with the page's scroll position so
+ * background layers can move at a different rate from the content.
+ *
+ * One listener for the whole page, rAF-throttled, writing `--tzt-scroll-y` to
+ * the document element. Elements opt in through CSS using that property, which
+ * keeps the transform on the compositor and means adding a parallax layer costs
+ * no extra JavaScript.
+ *
+ * No-ops entirely under prefers-reduced-motion: parallax is a common migraine
+ * and vestibular trigger, and this page asks people to think about their own
+ * death, which is not a moment to also make them queasy.
+ */
+export function useParallax(): void {
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (prefersReducedMotion()) return;
+
+    const root = document.documentElement;
+    let frame: number | null = null;
+
+    const write = () => {
+      frame = null;
+      root.style.setProperty("--tzt-scroll-y", String(window.scrollY));
+    };
+
+    const onScroll = () => {
+      if (frame !== null) return;
+      frame = window.requestAnimationFrame(write);
+    };
+
+    write();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame !== null) window.cancelAnimationFrame(frame);
+      root.style.removeProperty("--tzt-scroll-y");
+    };
+  }, []);
+}

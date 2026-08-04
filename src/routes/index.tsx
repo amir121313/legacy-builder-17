@@ -69,6 +69,9 @@ import {
   CONTACT_CONTRACT,
   GOV_LINKS,
   GUIDE_REQUEST_COUNT,
+  IMPACT_STATS,
+  PENCE_IN_POUND,
+  type ImpactStat,
   LEGACY_EMAIL,
   LEGACY_VIDEO,
   NAMED_CONTACT,
@@ -77,7 +80,9 @@ import {
 import {
   scrollToSection,
   suppressExitIntent,
+  useCountUp,
   useExitIntent,
+  useParallax,
   useReveal,
   useRevealRuntime,
   usePageScroll,
@@ -249,23 +254,34 @@ function SectionHead({
   heading: ReactNode;
   intro?: ReactNode;
   /**
-   * Max width of the heading block, as any CSS length.
+   * Max width of the heading, as a text measure in `ch`.
    *
-   * MIND THE UNIT. This lands on the wrapper, whose font-size is the body's
-   * 16px, so a `ch` value resolves at roughly 9px per character while the
-   * heading inside renders at up to 42px. "44ch" therefore constrains the block
-   * to about 400px, not 44 heading characters, an error of about 2.6x. The
-   * existing `ch` values were all tuned by eye against that behaviour, so they
-   * are left alone; use rem or px when you want a width you can predict.
+   * This now lands on the h2 itself, so `ch` resolves against the heading's own
+   * font size and one `ch` really is one character of display type. It used to
+   * sit on the wrapper, whose font-size is the body's 16px, which meant every
+   * value was interpreted at roughly 9px per character while the heading
+   * rendered at up to 42px: an error of about 2.6x in the same direction every
+   * time. The visible result was section headings crushed into 220 to 310px
+   * columns and breaking across four and five lines, which is what Mehak was
+   * pointing at when she asked for headings to sit on one line.
+   *
+   * The values at the call sites were re-tuned once the unit started behaving.
    */
   headingWidth?: string;
   light?: boolean;
 }) {
   return (
     <Reveal>
-      <div className="tzt-sec-head" style={{ maxWidth: headingWidth }}>
+      <div className="tzt-sec-head">
         <Eyebrow centred>{eyebrow}</Eyebrow>
-        <h2 className="tzt-h2" style={light ? { color: T.onDark } : undefined}>
+        <h2
+          className="tzt-h2"
+          style={{
+            maxWidth: headingWidth,
+            marginInline: "auto",
+            ...(light ? { color: T.onDark } : {}),
+          }}
+        >
           {heading}
         </h2>
       </div>
@@ -347,6 +363,9 @@ function LegacyPage() {
 
   useRevealRuntime();
   useScrollProgress();
+  // Drives --tzt-scroll-y for the hero parallax layer. No-ops under
+  // prefers-reduced-motion.
+  useParallax();
 
   /*
    * Instrumentation. The page already carried sixteen data-cta attributes and
@@ -478,6 +497,8 @@ function LegacyPage() {
         <HeroGuideSection onHandoff={() => setHandoffOpen(true)} />
         {/* The express lane, for the visitor who already has a solicitor */}
         <SolicitorHandoffStrip onOpen={() => setHandoffOpen(true)} />
+        {/* Approved impact figures, counting up on scroll */}
+        <StatsBand />
         {/* Permission: removes both disqualifiers before they form */}
         <PermissionSection />
         {/* Relief, stated as the four things a Will settles */}
@@ -970,6 +991,9 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
   const [agreed, setAgreed] = useState(false);
   const [termsOpen, setTermsOpen] = useState(false);
   const [format, setFormat] = useState<GuideFormat>("email");
+  // Whether the visitor supplied a phone number, so the success state can promise
+  // the call they actually asked for rather than a generic reassurance.
+  const [gaveNumber, setGaveNumber] = useState(false);
 
   const wantsPost = postalGuideAvailable && format === "post";
 
@@ -1004,14 +1028,34 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
                 },
               }
             : {}),
-          // Phone is no longer collected here. It was friction and a trust cost
-          // at the moment of decision for no benefit, because we cannot ring
-          // anybody without consent anyway. It is asked for on the intention and
-          // enquiry forms, where a call is the point.
-          phone: "",
-          // A postal request is a different, more valuable lead and must be
-          // segmentable from an email request from the first touch.
-          action: wantsPost ? "guide_request_post" : "guide_download",
+          /*
+           * Optional phone, and leaving one IS the callback consent.
+           *
+           * This was removed in an earlier pass as friction. The 3 Aug standup
+           * restored it explicitly, and it was the operating assumption on both
+           * sides of that conversation: Mehak, "once they download the guide,
+           * Fatima will still call them, right?", and Khalil, "previously it was
+           * phone number optional. The idea is that when someone fills a phone
+           * number optional, they will be getting a call from Fatima."
+           *
+           * So the field is back, framed so that supplying it is unambiguously a
+           * request to be called and leaving it blank is unambiguously not. That
+           * is what keeps it compliant as consent while making it the highest
+           * value thing on the form.
+           */
+          phone: String(fd.get("phone") ?? "").trim(),
+          /*
+           * A postal request is a different, more valuable lead and must be
+           * segmentable from an email request from the first touch. A guide
+           * request that carries a phone number is more valuable again, because
+           * it is a warm lead that has asked to be spoken to, and it is the one
+           * that has to reach Fatima rather than only an email list.
+           */
+          action: wantsPost
+            ? "guide_request_post"
+            : String(fd.get("phone") ?? "").trim()
+              ? "callback_request"
+              : "guide_download",
           sourceTag: getBeaconSource(),
         },
       });
@@ -1020,7 +1064,11 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
         setSubmitting(false);
         return;
       }
-      track("guide_request", { format: wantsPost ? "post" : "email" });
+      setGaveNumber(String(fd.get("phone") ?? "").trim().length > 0);
+      track("guide_request", {
+        format: wantsPost ? "post" : "email",
+        callback: String(fd.get("phone") ?? "").trim().length > 0,
+      });
       suppressExitIntent();
       setSubmitted(true);
     } catch {
@@ -1066,6 +1114,46 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
         <span className="tzt-hero-scrim" />
       </div>
 
+      {/*
+        Floating motes.
+
+        Nine spans, each given its own position, size, duration and drift, so the
+        field never repeats visibly. Inline styles rather than nine CSS classes
+        because these are data, not design decisions, and the alternative is
+        forty lines of near-identical CSS.
+
+        Deterministic values, not Math.random(): a server-rendered page whose
+        particle positions differ between the server and the client HTML is a
+        hydration mismatch. Hidden entirely under prefers-reduced-motion.
+      */}
+      <div aria-hidden className="tzt-hero-motes">
+        {[
+          { left: "8%", size: 3, dur: 26, delay: 0, drift: "18px" },
+          { left: "19%", size: 2, dur: 34, delay: 6, drift: "-12px" },
+          { left: "31%", size: 4, dur: 29, delay: 12, drift: "22px" },
+          { left: "44%", size: 2, dur: 38, delay: 3, drift: "-16px" },
+          { left: "56%", size: 3, dur: 24, delay: 15, drift: "14px" },
+          { left: "67%", size: 2, dur: 32, delay: 9, drift: "-20px" },
+          { left: "78%", size: 4, dur: 27, delay: 18, drift: "10px" },
+          { left: "88%", size: 2, dur: 36, delay: 2, drift: "-14px" },
+          { left: "95%", size: 3, dur: 30, delay: 21, drift: "16px" },
+        ].map((m, i) => (
+          <span
+            key={i}
+            style={
+              {
+                left: m.left,
+                width: m.size,
+                height: m.size,
+                animationDuration: `${m.dur}s`,
+                animationDelay: `${m.delay}s`,
+                "--drift": m.drift,
+              } as CSSProperties
+            }
+          />
+        ))}
+      </div>
+
       <div className="tzt-wrap tzt-hero-grid">
         {/* Left: the reason to want the guide */}
         <div className="tzt-hero-copy">
@@ -1087,7 +1175,7 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
             drops, that trade is the first thing to test.
           */}
           <h1 className="tzt-h1">
-            What will you <span className="tzt-amber-word">leave behind</span>?
+            What Will You <span className="tzt-amber-word">Leave Behind?</span>
           </h1>
           {/*
             Mehak's wording, close to verbatim: "your will protects the people
@@ -1096,9 +1184,26 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
             explicit because she asked for "we'll email you the guide" to be
             said plainly rather than left to the button.
           */}
+          {/*
+            Four things, in this order, because that is the order they matter in
+            to the reader: the people, the obligation, the reward that continues,
+            and who this was written for.
+
+            "Sadaqah jariyah" is doing the ongoing-reward work rather than a
+            paraphrase, because the audience already holds the concept and a
+            softer English gloss would read as a charity explaining their own
+            religion back to them. "Made for the Shia community in the UK" is
+            Khalil's geography point, and the guide promise is stated plainly
+            rather than left to the button, which is what Mehak asked for.
+
+            Nothing here offers to write the Will or to advise: it protects,
+            settles and sets in motion, and the solicitor strip immediately below
+            says who holds the pen.
+          */}
           <p className="tzt-hero-lead">
             Your Islamic Will protects the people you love, settles a duty your faith asks of you,
-            and sets a legacy in motion. Tell us where to send it and we will email you the guide.
+            and can leave behind sadaqah jariyah that keeps giving after you. Written for the Shia
+            community in the UK. Tell us where to send it and we will email you the guide.
           </p>
 
           <ul className="tzt-hero-list">
@@ -1181,10 +1286,23 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
                   Adding <strong>{LEGACY_EMAIL}</strong> to your contacts will keep anything else we
                   send from going missing.
                 </p>
-                <p>
-                  Nobody will telephone you unless you asked us to. There is no requirement to leave
-                  a gift, and reading the guide commits you to nothing.
-                </p>
+                {/*
+                  Reflects what the visitor actually chose. Leaving a number is
+                  the consent, so promising a call is only correct when one was
+                  given; otherwise the original assurance stands unchanged.
+                */}
+                {gaveNumber ? (
+                  <p>
+                    You asked us to call, so {NAMED_CONTACT.name.split(" ")[0]} will be in touch on
+                    the number you gave us. There is no requirement to leave a gift, and reading the
+                    guide commits you to nothing.
+                  </p>
+                ) : (
+                  <p>
+                    Nobody will telephone you unless you asked us to. There is no requirement to
+                    leave a gift, and reading the guide commits you to nothing.
+                  </p>
+                )}
               </div>
 
               {/*
@@ -1214,9 +1332,26 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
           ) : (
             <>
               <div className="tzt-hero-card-head">
-                {/* The guide cover, wherever the guide is referenced. Above the
-                    fold, so priority. Renders at 84px, served at 360w for 2x. */}
-                <Img image="legacyOfZahraGuideCover" sizes="84px" priority />
+                {/*
+                  The guide, as a book that opens.
+
+                  aria-hidden on the whole assembly: the page behind the cover
+                  and the spine are decoration, and the heading beside it already
+                  names what this is, so a screen reader gains nothing from
+                  hearing the cover described a second time. The <Img> inside
+                  therefore carries alt="".
+
+                  Above the fold, so priority. Renders at 84px, served at 360w
+                  for 2x displays.
+                */}
+                <div className="tzt-guidebook" aria-hidden>
+                  <div className="tzt-guidebook-inner">
+                    <span className="tzt-guidebook-page" />
+                    <span className="tzt-guidebook-cover">
+                      <Img image="legacyOfZahraGuideCover" alt="" sizes="84px" priority />
+                    </span>
+                  </div>
+                </div>
                 <div>
                   <h2 className="tzt-h3" style={{ fontSize: "1.16rem" }}>
                     The Islamic Will Guide
@@ -1279,6 +1414,19 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
                   type="email"
                   autoComplete="email"
                   required
+                />
+                {/*
+                  Optional, and the help text does the consent work: a number
+                  supplied here is a request for a call, and no number means no
+                  call. Restored at Mehak and Khalil's request on the 3 Aug
+                  standup. It stays last and stays optional so the required path
+                  is still two fields.
+                */}
+                <Input
+                  label={`Phone number (optional, if you would like ${NAMED_CONTACT.name.split(" ")[0]} to call you)`}
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
                 />
 
                 {/*
@@ -1384,6 +1532,38 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
                 <Lock size={14} strokeWidth={2.2} aria-hidden />
                 We will never share your details. You can unsubscribe at any time.
               </p>
+
+              {/*
+                The questionnaire, offered in the first section.
+
+                Mehak, on the 3 Aug standup, asked where the questionnaire was
+                and then answered her own question: "it'd be on its own section
+                like the last one... the last landing page it had the
+                questionnaire button on the first section". So it gets both: a
+                dedicated section further down, and this entry point in the hero
+                for the visitor who arrived already decided.
+
+                Kept visually subordinate to the guide request. Two equal primary
+                actions in a hero is the classic way to convert less than one,
+                and the guide is the lower-commitment ask that suits most of this
+                traffic. A real Link, so it is middle-clickable and crawlable,
+                with preload="intent" so the route is already fetching by the time
+                the click lands.
+              */}
+              {questionnaireLive ? (
+                <p className="tzt-hero-alt-path">
+                  Ready to go further?{" "}
+                  <Link
+                    to="/questionnaire"
+                    preload="intent"
+                    data-cta="hero-questionnaire"
+                    className="tzt-hero-alt-link"
+                  >
+                    Start the Will questionnaire
+                  </Link>{" "}
+                  <span>About 20 minutes. Saved as you go.</span>
+                </p>
+              ) : null}
             </>
           )}
         </div>
@@ -1438,6 +1618,91 @@ function HeroGuideSection({ onHandoff }: { onHandoff: () => void }) {
 }
 
 /* ============================================================
+   1b. THE NUMBERS
+
+   The organisation's approved impact figures, counting up as they enter
+   view. Placed directly under the solicitor strip, which is the first
+   thing after the hero, because the question a legacy donor is holding
+   at that moment is not "what do you do" but "are you big enough and
+   long-lived enough for this to be worth doing". A figure that starts in
+   2008 answers the second part on its own.
+
+   Values come from IMPACT_STATS in src/config/contact.ts, so the same
+   number cannot be updated here and go stale in the trust section.
+   ============================================================ */
+function StatCounter({ stat }: { stat: ImpactStat }) {
+  const ref = useCountUp(stat.value, { decimals: stat.decimals ?? 0 });
+  return (
+    <div className="tzt-stat">
+      {/*
+        The figure is announced from the aria-label as a single finished
+        string. Without it a screen reader would read the animating text node
+        and could announce a partial number, and the prefix/suffix would be
+        read as separate fragments.
+      */}
+      <p className="tzt-stat-figure" aria-label={`${stat.display} ${stat.label}`}>
+        <span aria-hidden>
+          {stat.prefix ?? ""}
+          {/*
+            The animated span holds the NUMBER ONLY. The suffix is a sibling, so
+            it must not also appear in this element's initial content, or the
+            pre-animation render reads "53M+M+" until the first frame replaces
+            it. That is also what the server sends, so it is the version a
+            visitor sees before hydration and the version a crawler indexes.
+          */}
+          <span ref={ref}>
+            {stat.value.toLocaleString("en-GB", {
+              minimumFractionDigits: stat.decimals ?? 0,
+              maximumFractionDigits: stat.decimals ?? 0,
+            })}
+          </span>
+          {stat.suffix}
+        </span>
+      </p>
+      <p className="tzt-stat-label" aria-hidden>
+        {stat.label}
+      </p>
+    </div>
+  );
+}
+
+function StatsBand() {
+  if (!impactClaimsApproved) return null;
+  return (
+    <section className="tzt-stats-band" aria-label="Our impact">
+      <div className="tzt-wrap">
+        <Reveal>
+          <ul className="tzt-stats-grid tzt-plain-list">
+            {IMPACT_STATS.map((stat) => (
+              <li key={stat.label}>
+                <StatCounter stat={stat} />
+              </li>
+            ))}
+          </ul>
+        </Reveal>
+        <Reveal>
+          {/*
+            Substantiation, next to the claim rather than in a footer. CAP 3.1
+            and the Fundraising Code both require factual claims to be
+            substantiable, and impact figures are the most commonly upheld
+            complaint category against charity advertising. Naming the source
+            beside the numbers is also what makes them persuasive.
+          */}
+          <p className="tzt-stats-note">
+            Figures from The Zahra Trust&rsquo;s published accounts and programme reporting. Our
+            annual accounts and trustees are on the public register.{" "}
+            <a href={CHARITY_COMMISSION_URL} target="_blank" rel="noreferrer">
+              Check our register entry
+            </a>
+            .
+          </p>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* ============================================================
    2. THE CHARITABLE THIRD
 
    New. The most common reason a person declines a legacy ask is
@@ -1459,7 +1724,7 @@ function PermissionSection() {
             </>
           }
           intro="In Islamic inheritance your family's shares are fixed. Up to one third of your estate is yours to direct, and a charitable gift comes from that third. It is a share, not an amount, so it is set by your intention rather than the size of your estate."
-          headingWidth="28ch"
+          headingWidth="34ch"
         />
 
         <ul className="tzt-grid tzt-grid-2 tzt-plain-list" style={{ marginTop: 34 }}>
@@ -1974,7 +2239,7 @@ function HowItWorksSection() {
            * the 1060px wrap, so it wraps naturally on smaller screens instead of
            * being forced with nowrap, which would overflow a phone.
            */
-          headingWidth="54rem"
+          headingWidth="42ch"
         />
 
         <ol className="tzt-grid tzt-grid-3 tzt-plain-list" style={{ marginTop: 40 }}>
@@ -2107,7 +2372,7 @@ function QuestionnaireSection() {
             </>
           }
           intro="A guided questionnaire that walks through your family, your executors and your wishes, one question at a time. About twenty minutes, and you can stop whenever you like."
-          headingWidth="34ch"
+          headingWidth="36ch"
         />
 
         <ul className="tzt-grid tzt-grid-3 tzt-plain-list" style={{ marginTop: 40 }}>
@@ -2740,13 +3005,18 @@ function NamedContactSection() {
                 callback." Khalil: "we keep her email there, but the button would
                 be a callback button, have Fatima call me."
 
-                This REVERSES the "Send {firstName} a message" label specified in
-                the previous round of work on this section. The reasoning holds:
-                every other route on this page already ends in an email, so a
+                The label is Mehak's exact words, "request a callback", rather
+                than Khalil's looser "have Fatima call me or something like
+                that". It reads as an action the visitor is taking rather than an
+                instruction they are giving a named stranger, which is the
+                lower-commitment framing of the two.
+
+                Every other route on this page already ends in an email, so a
                 second email route adds nothing, while a voice call is the one
-                thing a legacy conversation actually needs and the only thing that
-                creates a Beacon task for her. Her email address stays directly
-                below as the secondary route, which is what Khalil asked for.
+                thing a legacy conversation actually needs and the only thing
+                that creates a Beacon task for her. Her email address stays
+                directly below as the secondary route, which is what Khalil
+                asked for.
 
                 A bare mailto: remains a dead end on its own: nothing tracked, no
                 expectation set, and on mobile it frequently opens nothing at all.
@@ -2761,7 +3031,7 @@ function NamedContactSection() {
                   onClick={() => callback.open("callback")}
                 >
                   <Phone size={18} strokeWidth={2} aria-hidden />
-                  Have {firstName} call me
+                  Request a Callback
                 </button>
               </div>
 
@@ -3148,14 +3418,17 @@ function SiteFooter() {
               <Img image="zahraTrustLogo" sizes="150px" />
             </span>
 
-            {/* The delivery efficiency figure and the ECOSOC status are both
-                gated: CAP 3.1 and the Code of Fundraising Practice require
-                factual claims to be substantiated, and neither has a source and
-                period on file. The sentence reads correctly without them. */}
+            {/* The pence-in-the-pound figure reads from PENCE_IN_POUND so it
+                cannot disagree with the statistics band. It previously said
+                "91% of every pound", which the approved figures corrected to
+                90.5p. */}
             <p>
               The Zahra Trust is a registered charity in England and Wales, charity number 1129501.
               We deliver aid to orphans, widows and families in need
-              {impactClaimsApproved ? ", with 91% of every pound reaching those we serve" : ""}.
+              {impactClaimsApproved
+                ? `, with ${PENCE_IN_POUND} of every £1 funding charitable programmes`
+                : ""}
+              .
             </p>
             {impactClaimsApproved ? (
               <p>Holds ECOSOC consultative status with the United Nations.</p>

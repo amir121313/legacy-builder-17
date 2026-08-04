@@ -893,3 +893,188 @@
     width: 68px;
   }
 }
+
+/* ============================================================
+   Statistics band
+   ============================================================
+
+   Deep teal, immediately under the hero, so the numbers read as a
+   continuation of it rather than as a separate section. On a legacy page these
+   figures are the institutional-permanence argument, which is the one a donor
+   is actually weighing, so they get a band of their own rather than a row of
+   small print.
+   ============================================================ */
+
+.tzt-stats-band {
+  background: var(--tzt-teal-dark);
+  padding-block: 46px 40px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.tzt-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 30px 22px;
+}
+
+.tzt-stat {
+  text-align: center;
+}
+
+.tzt-stat-figure {
+  font-family: var(--tzt-font-display);
+  font-weight: 900;
+  /* clamp so the longest figure ("13.4M+") never wraps mid-number */
+  font-size: clamp(1.9rem, 4.4vw, 2.9rem);
+  line-height: 1.04;
+  letter-spacing: -0.02em;
+  color: var(--tzt-on-dark);
+  margin: 0 0 8px;
+  /* Tabular figures: without this, proportional digits change width as the
+     counter animates and the number visibly jitters while it counts. */
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum";
+}
+
+.tzt-stat-label {
+  font-family: var(--tzt-font-sans);
+  font-size: 0.875rem;
+  line-height: 1.45;
+  /* on-dark-mint, measured 8.9:1 on teal-dark. The softer on-dark-soft at this
+     size sat closer to the AA floor than is comfortable for a 14px label. */
+  color: var(--tzt-on-dark-mint);
+  margin: 0;
+  max-width: 20ch;
+  margin-inline: auto;
+}
+
+.tzt-stats-note {
+  margin: 30px auto 0;
+  max-width: 74ch;
+  text-align: center;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+  color: var(--tzt-on-dark-soft);
+}
+.tzt-stats-note a {
+  color: var(--tzt-on-dark);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Two by two on tablet and phone rather than four across or one per row.
+   Khalil asked specifically that paired objects stay side by side on mobile
+   instead of stacking, and a 2x2 grid of four figures keeps every number
+   comparable at a glance while staying legible at 375px. */
+@media (max-width: 860px) {
+  .tzt-stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 26px 18px;
+  }
+}
+
+@media (max-width: 420px) {
+  .tzt-stat-figure {
+    font-size: 1.75rem;
+  }
+  .tzt-stat-label {
+    font-size: 0.8125rem;
+  }
+}
+
+/* ============================================================
+   Mobile: keep paired objects side by side
+   ============================================================
+
+   Khalil, on the 3 Aug standup, looking at the page on a phone: "some of the
+   objects, I think they're still better off side by side. If they're stacked
+   vertically, it's not the same. If possible let's just try them like that,
+   because then you can see both sides to it."
+
+   He was looking at the with-a-Will / without-a-Will comparison, and he is
+   right about it specifically: the entire argument of that section is the
+   contrast between two columns. Stacked, the reader sees one list, scrolls, and
+   sees another list, which is not a comparison. It is the one place on the page
+   where two narrow columns beat two comfortable ones.
+
+   So the comparison stays two-up at every width, and pays for it with tighter
+   padding and smaller type rather than by stacking. Everything else that is
+   genuinely a list of independent cards still stacks, because there the width
+   buys nothing.
+   ============================================================ */
+
+@media (max-width: 620px) {
+  .tzt-compare {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .tzt-compare-card {
+    padding: 18px 14px;
+    border-radius: var(--tzt-r);
+  }
+  .tzt-compare-head {
+    font-size: 0.9375rem;
+    line-height: 1.25;
+    gap: 8px;
+  }
+  .tzt-compare-head svg {
+    width: 18px;
+    height: 18px;
+  }
+  .tzt-compare-card li {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    padding-left: 20px;
+  }
+  .tzt-compare-card ul {
+    gap: 10px;
+  }
+  /* A full-width button inside a 158px column would wrap to three lines. */
+  .tzt-compare-card .tzt-btn {
+    width: 100%;
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+  }
+
+  /*
+   * Four-item rows become 2x2 rather than a four-tall stack, for the same
+   * reason: these are sets meant to be read as a set (the four things a Will
+   * settles, the four trust signals), and a stack turns a set into a sequence.
+   */
+  .tzt-grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .tzt-grid-4 .tzt-pillar {
+    padding: 20px 16px;
+  }
+  .tzt-grid-4 .tzt-pillar h3 {
+    font-size: 1rem;
+  }
+  .tzt-grid-4 .tzt-pillar p {
+    font-size: 0.8125rem;
+    line-height: 1.5;
+  }
+  .tzt-grid-4 .tzt-pillar-ic {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 12px;
+  }
+}
+
+/*
+ * Measured at 375px before settling this: two-up gives 162px cards with
+ * headings on two lines and bodies on four to six, and takes the set from 704px
+ * tall to 511px. About 22 characters a line is tight but holds for copy this
+ * short, and the alternative is a stack the reader can never see as a set,
+ * which was Khalil's objection in the first place. So two-up wins at 375.
+ *
+ * Below 340px it stops holding: a 150px column breaks these words apart. The
+ * comparison still does not stack even there, because two narrow columns are
+ * the only way that section says anything at all.
+ */
+@media (max-width: 339px) {
+  .tzt-grid-4 {
+    grid-template-columns: 1fr;
+  }
+}

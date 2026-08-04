@@ -175,6 +175,57 @@ export const GUIDE_REQUEST_COUNT: { count: string; asAt: string } = {
 };
 
 /* ============================================================
+   Approved impact statistics
+   ============================================================ */
+
+/**
+ * The organisation's approved impact figures. Single source of truth: the
+ * counter section, the trust section and the closing copy all read from here so
+ * one number cannot be updated in one place and go stale in another.
+ *
+ * `value` is the number the counter animates to, `suffix` is appended after it,
+ * and `display` is the complete string used wherever the figure appears as
+ * static text (and as the accessible label on the counter, so a screen reader
+ * hears the final figure rather than a mid-animation number).
+ *
+ * These replaced unsourced placeholders that `impactClaimsApproved` was holding
+ * back. Keep that flag and these values together: CAP 3.1 and the Fundraising
+ * Code require factual claims to be substantiable, and unsupported impact
+ * figures are the most commonly upheld complaint category against charity
+ * advertising. If a figure changes, change it here.
+ */
+export interface ImpactStat {
+  /** Numeric target for the count-up animation. */
+  value: number;
+  /** Rendered immediately after the animated number. */
+  suffix: string;
+  /** Decimal places to animate through, for non-integer figures. */
+  decimals?: number;
+  /** Prefix (e.g. a currency symbol). */
+  prefix?: string;
+  /** The complete figure as text, for static use and accessible labels. */
+  display: string;
+  /** The line beneath the figure. */
+  label: string;
+}
+
+export const IMPACT_STATS: ImpactStat[] = [
+  { value: 53, suffix: "M+", display: "53M+", label: "Lives reached since 2008" },
+  { value: 13, suffix: "", display: "13", label: "Countries served" },
+  { value: 13.4, suffix: "M+", decimals: 1, display: "13.4M+", label: "Meals provided" },
+  {
+    value: 90.5,
+    suffix: "p",
+    decimals: 1,
+    display: "90.5p",
+    label: "Of every £1 funds charitable programmes",
+  },
+];
+
+/** The pence-in-the-pound figure, reused in prose. */
+export const PENCE_IN_POUND = "90.5p";
+
+/* ============================================================
    Where general information is sourced from
    ============================================================ */
 
