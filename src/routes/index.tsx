@@ -2158,9 +2158,14 @@ function QuestionnaireSection() {
         */}
         <Reveal>
           <p className="tzt-reassure" style={{ marginTop: 26 }}>
+            {/* "no requirement", not "no obligation": banned-copy.ts bans the
+                latter alongside "free will" and "no cost" as a direct-response
+                phrase ARJ ruled out, and the scanner caught it here. The
+                sentence means the same thing and matches the wording already
+                used in step three of "How it works". */}
             The Zahra Trust does not draft Wills and does not give legal, tax or religious advice.
-            Your own solicitor prepares your Will, and you are under no obligation to include us in
-            it.
+            Your own solicitor prepares your Will, and there is no requirement to include The Zahra
+            Trust in it.
           </p>
         </Reveal>
       </div>
