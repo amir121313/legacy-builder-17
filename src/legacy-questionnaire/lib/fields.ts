@@ -91,6 +91,15 @@ export const FIELD_NAMES = [
   "giftAid",
   // Consent
   "privacyAccepted",
+  /*
+   * Acceptance of the example-Will terms and conditions.
+   *
+   * This was a required gate on two screens and was absent from this list, so
+   * Netlify dropped it and no submission carried any record that the terms had
+   * been accepted. Asking someone to accept terms and keeping no evidence of it
+   * is worse than not asking.
+   */
+  "termsAccepted",
 ] as const;
 
 export type FieldName = (typeof FIELD_NAMES)[number];

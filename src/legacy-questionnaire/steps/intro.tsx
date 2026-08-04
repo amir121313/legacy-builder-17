@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { Button } from "../components/Button";
 import { Disclaimer } from "../components/Disclaimer";
 import { FormField, ChoicePills } from "../components/FormField";
@@ -6,124 +5,85 @@ import { StepDef, StepContext } from "./types";
 import { REGIONS, RegionCode } from "../config/regions";
 import { ESTIMATED_MINUTES, CANONICAL_SECTIONS } from "../config/questionnaire";
 
-function TermsModal({ onClose }: { onClose: () => void }) {
+function WelcomeStep({ ctx }: { ctx: StepContext }) {
+  const { goNext, region } = ctx;
+
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="intro-terms-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
-    >
-      <div
-        className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 sm:p-8 shadow-xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="intro-terms-title" className="font-serif text-2xl text-teal-deep leading-tight">
-            Terms and Conditions of use of the example Will form
-          </h2>
-          <button
-            type="button"
-            aria-label="Close"
-            onClick={onClose}
-            className="text-2xl leading-none text-ink/60 hover:text-ink"
-          >
-            &times;
-          </button>
-        </div>
-        <div className="mt-4 space-y-3 text-sm text-ink/80 leading-relaxed">
-          <p>
-            The information in the Legacy of Zahra Will section of this website, which does not
-            purport to be a comprehensive or complete answer to any specific inheritance scenario,
-            has been provided by The Zahra Trust (hereinafter referred to as &ldquo;the
-            Organisation&rdquo;), and has not been independently verified for compliance with UK
-            laws on inheritance or taxation, or the laws of any other country. While the contents of
-            this website have been prepared in good faith, no representation, warranty, assurance or
-            undertaking (express or implied) is made, and no responsibility or liability is or will
-            be accepted by the Organisation or by its officers, employees, members or agents in
-            relation to the adequacy, accuracy, completeness or reasonableness of the contents of
-            this website. All and any such responsibility and liability is expressly disclaimed. The
-            recipient acknowledges and agrees that no person has, nor is held out as having, any
-            authority to give any statement, warranty, representation, assurance or undertaking on
-            behalf of the Organisation in connection with the content of this website.
-          </p>
-          <p>
-            No information set out, or referred to, in this website shall form the basis of any
-            contract.
-          </p>
-          <p>
-            The Organisation gives no undertaking to provide any recipient with access to any
-            additional information or to update the contents of this website or to give any
-            additional information, or to correct any inaccuracies in it which may become apparent.
-          </p>
-          <p>
-            By ticking the terms and conditions box you confirm that you have read and accept these
-            terms.
-          </p>
-        </div>
-        <div className="mt-6 flex justify-end">
-          <Button onClick={onClose}>Close</Button>
-        </div>
+    <div>
+      {/*
+        The same question the landing page hero asks.
+
+        Repeating it is the point: someone arrives here by pressing a button on
+        that hero, and meeting the identical question on the first screen of the
+        form is what makes the two surfaces read as one journey rather than a
+        website and an application. PLACEHOLDER pending ARJ tone sign off.
+      */}
+      <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-teal-deep">
+        What will you leave behind?
+      </h1>
+      <p className="mt-5 text-ink/75 text-base sm:text-lg leading-relaxed">
+        A Will protects the people you love, settles your duties, and sets a legacy in motion. This
+        questionnaire gathers your answers in one place, so you arrive at your own{" "}
+        {region.legalProfessional} prepared.
+      </p>
+      <p className="mt-3 text-ink/75 leading-relaxed">
+        Your answers are saved on this device as you go, so you can leave and return any time.
+        Nothing is sent to us until you choose to submit.
+      </p>
+      <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-teal-deep">
+        <span className="rounded-full bg-teal-deep/5 px-3 py-1">
+          About {ESTIMATED_MINUTES} minutes
+        </span>
+        <span className="rounded-full bg-teal-deep/5 px-3 py-1">
+          {CANONICAL_SECTIONS.length} short sections
+        </span>
+        <span className="rounded-full bg-teal-deep/5 px-3 py-1">Saved as you go</span>
+      </div>
+      {/* TODO: ARJ fiqh approval, du'a and honorific framing below. */}
+      <p className="mt-4 text-ink/75 leading-relaxed">
+        Bismillah ir-Rahman ir-Raheem. May this be sadaqah jariyah for you and your loved ones,
+        Insha&apos;Allah.
+      </p>
+
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button onClick={goNext}>Begin</Button>
       </div>
     </div>
   );
 }
 
-function TermsCheckbox({
-  accepted,
-  onToggle,
-  onOpen,
-}: {
-  accepted: boolean;
-  onToggle: (v: boolean) => void;
-  onOpen: () => void;
-}) {
-  return (
-    <label className="mt-6 flex items-start gap-3 rounded-xl border border-ink/15 bg-white p-4 cursor-pointer">
-      <input
-        type="checkbox"
-        className="mt-1 h-5 w-5 rounded border-ink/30 text-teal-deep focus:ring-teal"
-        checked={accepted}
-        onChange={(e) => onToggle(e.target.checked)}
-      />
-      <span className="text-sm text-ink/80">
-        I agree to the{" "}
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            onOpen();
-          }}
-          className="text-teal-deep underline"
-        >
-          terms and conditions
-        </button>{" "}
-        of use of the example Will form.
-      </span>
-    </label>
-  );
-}
-
-function EmailStep({ ctx }: { ctx: StepContext }) {
+/**
+ * Email (required) plus phone (optional, and the phone IS the callback consent).
+ *
+ * Position matters here. This screen used to be the FIRST thing in the flow,
+ * asking for an email address and acceptance of the terms and conditions before
+ * the visitor had been told what the questionnaire was for. Two problems with
+ * that: it is the highest-friction possible opening for a page reached from a
+ * landing-page button, and the same terms tick was then asked for a second time
+ * on the consent screen before submitting.
+ *
+ * Contact now sits after the welcome, the region and the name, which is still
+ * early enough to follow up on a part-finished form, and the terms are accepted
+ * once, at the point of submission, where accepting them actually means
+ * something. The trade-off is real and worth stating: someone who leaves on
+ * screen two or three is now anonymous. The autosaved draft means they resume
+ * where they left off if they come back on the same device.
+ */
+function ContactStep({ ctx }: { ctx: StepContext }) {
   const { form, goNext } = ctx;
-  const value = (form.watch("applicantEmail") ?? "").trim();
-  const valid = EMAIL_RE.test(value);
-  const [accepted, setAccepted] = useState<boolean>(!!form.getValues("termsAccepted"));
-  const [termsOpen, setTermsOpen] = useState(false);
+  const email = (form.watch("applicantEmail") ?? "").trim();
+  const valid = EMAIL_RE.test(email);
 
   return (
     <div>
       <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-teal-deep">
-        Let&rsquo;s begin. What&rsquo;s your email address?
+        How can we reach you?
       </h1>
-      <p className="mt-5 text-ink/75 leading-relaxed">
-        Bismillah ir-Rahman ir-Raheem. By completing this form, you will receive a sample Will. Your
-        personal information will be stored securely. Information will not be shared with other
-        organisations.
+      <p className="mt-3 text-ink/75 leading-relaxed">
+        So our team can confirm your answers were received, and help if anything needs completing.
       </p>
 
-      <div className="mt-6 max-w-md">
+      <div className="mt-6 grid gap-6">
         <FormField label="Email address">
           {(id) => (
             <input
@@ -137,67 +97,39 @@ function EmailStep({ ctx }: { ctx: StepContext }) {
             />
           )}
         </FormField>
+        <FormField
+          label="Phone number"
+          help="Optional. Add your number only if you would like a call from our team about your answers. We will not telephone you otherwise."
+        >
+          {(id) => (
+            <input
+              id={id}
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
+              className="input-base"
+              placeholder="Optional"
+              {...form.register("applicantPhone")}
+            />
+          )}
+        </FormField>
       </div>
-      <p className="mt-4 text-sm text-ink/55">
-        We use your email only to send you a copy of your sample Will and to help you complete the
-        form. Your personal information will be stored securely and will not be shared with other
-        organisations.
-      </p>
-      <p className="mt-3 text-sm text-ink/55">
-        Disclaimer: the sample Will has not been independently verified for every UK, US, or
-        Canadian legal and tax situation.
-      </p>
 
-      <TermsCheckbox
-        accepted={accepted}
-        onToggle={(v) => {
-          setAccepted(v);
-          form.setValue("termsAccepted", v, { shouldDirty: true });
-        }}
-        onOpen={() => setTermsOpen(true)}
-      />
+      {/*
+        Honest about what the email is used for. An earlier version of this
+        screen said "we use your email only to send you a copy of your sample
+        Will", but per the Farzan workflow call that email does not exist in
+        MailChimp yet, so it promised something the system cannot do.
+      */}
+      <p className="mt-5 text-sm text-ink/75">
+        We use your details to confirm your answers and to help you finish the form. Your
+        information is stored securely and is not shared with other organisations.
+      </p>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <Button onClick={goNext} disabled={!valid || !accepted}>
+        <Button onClick={goNext} disabled={!valid}>
           Continue
         </Button>
-      </div>
-
-      {termsOpen ? <TermsModal onClose={() => setTermsOpen(false)} /> : null}
-    </div>
-  );
-}
-
-function WelcomeStep({ ctx }: { ctx: StepContext }) {
-  const { goNext } = ctx;
-
-  return (
-    <div>
-      <h1 className="font-serif text-3xl sm:text-4xl leading-tight text-teal-deep">
-        Begin your Will, in the way of Sayyida Zahra (sa).
-      </h1>
-      <p className="mt-5 text-ink/75 text-base sm:text-lg leading-relaxed">
-        This form gathers what your legal adviser and scholar will need to prepare your Will. It
-        takes around 20 minutes.
-      </p>
-      <p className="mt-3 text-ink/75 leading-relaxed">
-        Your answers are saved as you go, so you can leave and return any time.
-      </p>
-      <div className="mt-5 flex flex-wrap gap-2 text-xs font-medium text-teal-deep/75">
-        <span className="rounded-full bg-teal-deep/5 px-3 py-1">
-          About {ESTIMATED_MINUTES} minutes
-        </span>
-        <span className="rounded-full bg-teal-deep/5 px-3 py-1">
-          {CANONICAL_SECTIONS.length} short sections
-        </span>
-        <span className="rounded-full bg-teal-deep/5 px-3 py-1">Saved as you go</span>
-      </div>
-      <p className="mt-3 text-ink/70 leading-relaxed">
-        May this be sadaqah jariyah for you and your loved ones, Insha&apos;Allah.
-      </p>
-
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button onClick={goNext}>Begin</Button>
       </div>
     </div>
   );
@@ -212,11 +144,12 @@ function WelcomeStep({ ctx }: { ctx: StepContext }) {
  * TODO: solicitor wording review, "revoke earlier Wills" note.
  *
  * REVIEW NOTES (Khalil pass):
- *  - Email is captured on the very FIRST screen (Khalil change 1) so any
- *    partial/abandoned form still carries an address for follow-up.
  *  - Address is a structured, region-aware block (Khalil change 2) not one
  *    free-text box, so the data is ready for a donor profile.
  *  - "Will" (the document) is capitalised throughout (Khalil change 5).
+ *  - Contact moved OFF the first screen, see ContactStep above for why. The
+ *    first screen is now the landing page's own question, which is what makes
+ *    the click from the hero feel continuous.
  */
 
 const SECTION = "Introduction";
@@ -225,23 +158,6 @@ const CONTACT = "Contact details";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const introSteps: StepDef[] = [
-  // FIRST SCREEN, email up front so we can follow up even on drop-off.
-  {
-    id: "intro_email",
-    sectionLabel: SECTION,
-    eyebrow: "Legacy of Zahra (sa)",
-    render: (ctx) => <EmailStep ctx={ctx} />,
-    validate: (v) => {
-      if (!v.applicantEmail || !EMAIL_RE.test(v.applicantEmail.trim())) {
-        return "Please enter a valid email address.";
-      }
-      if (!v.termsAccepted) {
-        return "Please agree to the terms and conditions to continue.";
-      }
-      return null;
-    },
-  },
-
   {
     id: "intro_welcome",
     sectionLabel: SECTION,
@@ -305,13 +221,33 @@ export const introSteps: StepDef[] = [
           the Imami Ja&apos;fari school, with the help of a qualified {region.legalProfessional} and
           qualified Shia scholarly guidance.
         </p>
+        {/* Was: "type PLACEHOLDER in the field and email us within three days."
+            That put a deadline on the supporter and used our internal review
+            word as user-facing copy. Not knowing an answer should not feel like
+            a failure state with a clock on it. */}
         <p className="mt-4 text-ink/75 leading-relaxed">
-          If you do not know an answer, type <em>PLACEHOLDER</em> in the field and email{" "}
+          If you are unsure of an answer, leave it blank or type <em>NOT SURE</em>. You can email{" "}
           <a className="text-teal-deep underline" href="mailto:legacy@zahratrust.com">
             legacy@zahratrust.com
           </a>{" "}
-          within three days. Our team will help.
+          at any time and our team will help you complete it.
         </p>
+
+        {/* Revocation note, merged in from what used to be its own screen. It
+            was a tap-only interstitial in the middle of the contact section,
+            which cost a step and separated a legal point from the screen that
+            makes every other legal point. PLACEHOLDER pending solicitor sign
+            off. */}
+        <div className="mt-6 rounded-2xl bg-teal-deep text-ivory p-6 sm:p-7 shadow-soft">
+          <div className="uppercase tracking-[0.18em] text-xs font-semibold text-gold mb-2">
+            One thing to note
+          </div>
+          <p className="text-ivory/90 leading-relaxed">
+            A new Will normally revokes any earlier Wills you have made. Your{" "}
+            {region.legalProfessional} will confirm this with you when your Will is prepared.
+          </p>
+        </div>
+
         <div className="mt-6">
           <Disclaimer>
             Information only. This is not legal or religious advice. Please consult a qualified{" "}
@@ -375,6 +311,17 @@ export const introSteps: StepDef[] = [
     },
     validate: (v) =>
       v.firstNames && v.firstNames.trim().length > 0 ? null : "Please enter your first names.",
+  },
+
+  {
+    id: "details_contact",
+    sectionLabel: CONTACT,
+    eyebrow: CONTACT,
+    render: (ctx) => <ContactStep ctx={ctx} />,
+    validate: (v) =>
+      v.applicantEmail && EMAIL_RE.test(v.applicantEmail.trim())
+        ? null
+        : "Please enter a valid email address.",
   },
 
   // Structured, region-aware address block (Khalil change 2). Fields adapt
@@ -482,30 +429,5 @@ export const introSteps: StepDef[] = [
       if (!pc) return "Please enter your postcode or ZIP.";
       return null;
     },
-  },
-
-  {
-    id: "details_revoke_note",
-    sectionLabel: CONTACT,
-    eyebrow: CONTACT,
-    render: ({ goNext, region }) => (
-      <div>
-        <div className="rounded-2xl bg-teal-deep text-ivory p-7 sm:p-10 shadow-soft">
-          <div className="uppercase tracking-[0.18em] text-xs font-semibold text-gold/90 mb-3">
-            Good progress
-          </div>
-          <h2 className="font-serif text-2xl sm:text-3xl leading-snug">
-            One thing to note before we continue.
-          </h2>
-          <p className="mt-3 text-ivory/85 leading-relaxed">
-            Your new Will is written to revoke any earlier Wills you may have made. Your{" "}
-            {region.legalProfessional} will confirm this when your Will is prepared.
-          </p>
-        </div>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button onClick={goNext}>Continue</Button>
-        </div>
-      </div>
-    ),
   },
 ];

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Button } from "../components/Button";
 import { Disclaimer } from "../components/Disclaimer";
+import { TermsModal } from "../components/TermsModal";
 import { clearDraft } from "../lib/useAutosave";
 import { submitWillIntake } from "../lib/api";
 import { REGIONS } from "../config/regions";
@@ -43,27 +44,22 @@ function ConsentSubmit({ ctx }: { ctx: StepContext }) {
     setStatus("submitting");
     try {
       const values = form.getValues();
+      /*
+       * One call. submitWillIntake now sends the intake record to Netlify Forms
+       * and applies the Beacon tag itself, concurrently.
+       *
+       * There used to be a second subscribeToMailchimp call here tagging
+       * `sample_form_complete`, which meant a completed questionnaire produced
+       * two Mailchimp writes and two tags, one of them describing a partial
+       * walkthrough rather than a completed submission. The tag that matters
+       * (`will_form_complete`, the Beacon trigger for Fatima's call task) is
+       * applied inside the submit handler, along with the phone number and the
+       * region, neither of which this call was passing.
+       */
       const result = await submitWillIntake(values);
       if (!result.ok) {
         setStatus("error");
         return;
-      }
-      const email = String(values.applicantEmail ?? "").trim();
-      if (email) {
-        try {
-          const { subscribeToMailchimp } = await import("@/lib/mailchimp.functions");
-          const { getBeaconSource } = await import("@/lib/beacon");
-          await subscribeToMailchimp({
-            data: {
-              email,
-              firstName: String(values.firstNames ?? "").trim(),
-              action: "sample_form_complete",
-              sourceTag: getBeaconSource(),
-            },
-          });
-        } catch {
-          /* tagging must never block the supporter's submission */
-        }
       }
       clearDraft(DRAFT_KEY);
 
@@ -159,69 +155,7 @@ function ConsentSubmit({ ctx }: { ctx: StepContext }) {
         </Button>
       </div>
 
-      {termsOpen ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="terms-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setTermsOpen(false)}
-        >
-          <div
-            className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 sm:p-8 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-start justify-between gap-4">
-              <h2 id="terms-title" className="font-serif text-2xl text-teal-deep leading-tight">
-                Terms and Conditions of use of the example Will form
-              </h2>
-              <button
-                type="button"
-                aria-label="Close"
-                onClick={() => setTermsOpen(false)}
-                className="text-2xl leading-none text-ink/60 hover:text-ink"
-              >
-                &times;
-              </button>
-            </div>
-            <div className="mt-4 space-y-3 text-sm text-ink/80 leading-relaxed">
-              <p>
-                The information in the Legacy of Zahra Will section of this website, which does not
-                purport to be a comprehensive or complete answer to any specific inheritance
-                scenario, has been provided by The Zahra Trust (hereinafter referred to as
-                &ldquo;the Organisation&rdquo;), and has not been independently verified for
-                compliance with UK laws on inheritance or taxation, or the laws of any other
-                country. While the contents of this website have been prepared in good faith, no
-                representation, warranty, assurance or undertaking (express or implied) is made, and
-                no responsibility or liability is or will be accepted by the Organisation or by its
-                officers, employees, members or agents in relation to the adequacy, accuracy,
-                completeness or reasonableness of the contents of this website. All and any such
-                responsibility and liability is expressly disclaimed. The recipient acknowledges and
-                agrees that no person has, nor is held out as having, any authority to give any
-                statement, warranty, representation, assurance or undertaking on behalf of the
-                Organisation in connection with the content of this website.
-              </p>
-              <p>
-                No information set out, or referred to, in this website shall form the basis of any
-                contract.
-              </p>
-              <p>
-                The Organisation gives no undertaking to provide any recipient with access to any
-                additional information or to update the contents of this website or to give any
-                additional information, or to correct any inaccuracies in it which may become
-                apparent.
-              </p>
-              <p>
-                By ticking the terms and conditions box you confirm that you have read and accept
-                these terms.
-              </p>
-            </div>
-            <div className="mt-6 flex justify-end">
-              <Button onClick={() => setTermsOpen(false)}>Close</Button>
-            </div>
-          </div>
-        </div>
-      ) : null}
+      {termsOpen ? <TermsModal onClose={() => setTermsOpen(false)} /> : null}
     </div>
   );
 }

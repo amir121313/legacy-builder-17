@@ -16,8 +16,15 @@ interface StepShellProps {
   sectionCount?: number;
   /** Internal review metadata for the current step (shown only in review mode). */
   review?: ReviewMeta;
-  /** Active region, drives the compliance footer wording + registration line. */
-  region?: RegionConfig;
+  /**
+   * Active region, drives the compliance footer wording + registration line.
+   *
+   * Required, not optional. When it was optional this component fell back to
+   * "legal adviser", which is precisely the term ARJ ruled out in favour of
+   * "solicitor" in the UK and "lawyer" in Canada and the US. A fallback that
+   * renders non-approved legal wording is worse than a type error.
+   */
+  region: RegionConfig;
   /** Section eyebrow shown above the heading. */
   eyebrow?: string;
   /** Main step heading. */
@@ -114,9 +121,7 @@ export function StepShell({
         </div>
       </main>
 
-      {footer ? (
-        <footer className="lq-wrap lq-footer-actions">{footer}</footer>
-      ) : null}
+      {footer ? <footer className="lq-wrap lq-footer-actions">{footer}</footer> : null}
 
       {/*
         Per-screen compliance line. Deliberately on EVERY step, not only the
@@ -130,10 +135,9 @@ export function StepShell({
       */}
       <div className="lq-wrap lq-compliance">
         <p>
-          The Zahra Trust provides general information only, not legal, tax, or religious
-          advice. Please speak to your own {region ? region.legalProfessional : "legal adviser"}{" "}
-          before finalising your will.
-          {region ? ` ${region.charity.registrationLine}` : ""}
+          The Zahra Trust provides general information only, not legal, tax, or religious advice.
+          Please speak to your own {region.legalProfessional} before finalising your Will.{" "}
+          {region.charity.registrationLine}
         </p>
         <p className="lq-compliance-help">
           Your answers save as you go on this device. Need help? Email{" "}

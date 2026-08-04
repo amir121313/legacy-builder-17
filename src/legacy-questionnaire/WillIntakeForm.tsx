@@ -172,6 +172,7 @@ export function WillIntakeForm() {
       sectionIndex={sectionOrder.indexOf(step.sectionLabel) + 1}
       sectionCount={sectionOrder.length}
       review={REVIEW_META[step.id]}
+      region={region}
       onBack={goBack}
       canBack={stepIndex > 0}
     >
